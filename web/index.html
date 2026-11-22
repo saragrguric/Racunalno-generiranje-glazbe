@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Računalno generiranje glazbe</title>
+  <!-- fontovi s Google Fonts (treba internet) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="okvir">
+
+  <!-- ========== BOČNI IZBORNIK ========== -->
+  <aside class="bok">
+
+    <!-- logo + naslov -->
+    <a class="znak" href="#vrh">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#131F2A" stroke="#223344"/>
+        <!-- nota: glavica, štapić i repić -->
+        <ellipse cx="16" cy="27" rx="5.5" ry="4.2" fill="#66E3C4" transform="rotate(-20 16 27)"/>
+        <path d="M21 25.5V9.5c3 .5 6 2.5 7 6" fill="none" stroke="#66E3C4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Računalno generiranje glazbe</b><small>Seminar · 4. 12. 2026.</small></span>
+    </a>
+
+    <!-- popis odjeljaka -->
+    <nav aria-label="Sadržaj">
+      <ol>
+        <li><a href="#uvod">Uvod</a></li>
+        <li><a href="#matematika">Matematička pozadina</a></li>
+        <li><a href="#implementacija">Implementacija</a></li>
+        <li><a href="#zadaci">Zadaci za slušatelje</a></li>
+        <li><a href="#ogranicenja">Ograničenja i nadogradnje</a></li>
+        <li><a href="#ai">Alati umjetne inteligencije</a></li>
+        <li><a href="#literatura">Literatura</a></li>
+      </ol>
+    </nav>
+
+    <!-- podnožje izbornika -->
+    <div class="podnozje">Sara Grgurić<br>PMF-MO, Računarstvo i matematika</div>
+  </aside>
+
+  <!-- ========== SADRŽAJ ========== -->
+  <main id="vrh">
+    <header class="hero">
+      <h1>Računalno generiranje glazbe</h1>
+      <p class="podnaslov">Kako iz brojeva, vjerojatnosti i matrica nastaje melodija</p>
+    </header>
+
+    <section id="uvod"><h2>Uvod</h2></section>
+    <section id="matematika"><h2>Matematička pozadina</h2></section>
+    <section id="implementacija"><h2>Implementacija</h2></section>
+    <section id="zadaci"><h2>Zadaci za slušatelje</h2></section>
+    <section id="ogranicenja"><h2>Ograničenja i nadogradnje</h2></section>
+    <section id="ai"><h2>Alati umjetne inteligencije</h2></section>
+    <section id="literatura"><h2>Literatura</h2></section>
+
+    <!-- podaci o autoru, samo na dnu stranice -->
+    <footer>Sara Grgurić · Seminar (Računarstvo i matematika) · PMF-MO · Izlaganje: 4. 12. 2026.</footer>
+  </main>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
