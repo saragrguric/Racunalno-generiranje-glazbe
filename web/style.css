@@ -52,6 +52,10 @@ main { min-width: 0; max-width: 50rem; padding: 0 clamp(1.25rem, 5vw, 4.5rem) 7r
 .hero { padding: clamp(3rem, 9vw, 6.5rem) 0 3rem; margin-bottom: 1rem; }
 h1 { font: 800 clamp(2.4rem, 6vw, 4.1rem)/1.02 var(--display); letter-spacing: -.035em; margin: 0 0 1rem; max-width: 12ch; text-wrap: balance; }
 .podnaslov { font-size: 1.25rem; line-height: 1.5; color: var(--muted); margin: 0; max-width: 33rem; }
+.materijali { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.8rem 0 0; }
+.materijali a { font: 500 .85rem var(--mono); color: var(--mint); text-decoration: none; padding: .45rem 1rem;
+                border: 1px solid var(--line); border-radius: 99px; transition: background .15s, border-color .15s; }
+.materijali a:hover { background: var(--mint-soft); border-color: var(--mint); }
 h2 { font: 700 clamp(1.6rem, 3vw, 2.05rem)/1.12 var(--display); letter-spacing: -.025em; margin: 0 0 1.1rem; }
 section { margin-top: 3.6rem; scroll-margin-top: 1.5rem; }
 
