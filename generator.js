@@ -148,6 +148,14 @@ function matricaIzPravila(brojStanja, privlacnost = PRIVLACNOST_DURA) {
     return normalizirajRetke(tezine);
 }
 
+// Funkcija koja vraća novo sjeme za LCG: cijeli broj iz [0, M)]
+function novoSjeme() {
+    return Math.floor(Math.random() * M);
+    // return Date.now() % M; // alternativno, koristi trenutno vrijeme u milisekundama (standardna praksa)
+}
+
+
+//--------------------------- Izvoz funkcija za korištenje u drugim modulima -------------------------
 if (typeof module !== 'undefined') {
     module.exports = { frekvencijaIzMidi, midiIzStupnja, LCG, odaberiSljedeceStanje, normalizirajRetke, generirajNiz, tezinaPrijelaza, matricaIzPravila, prebrojiPrijelaze, izgladiMatricu, zbrojiMatrice, matricaIzMelodija };
 }
