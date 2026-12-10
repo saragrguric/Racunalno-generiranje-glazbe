@@ -98,3 +98,8 @@ button:hover { background: rgba(102,227,196,.2); }
 .kontrola .izbor-ritma { font-size: .8rem; padding: .25rem .7rem; margin-right: .3rem; }
 #ritam-ispis { font-size: 1.1rem; letter-spacing: .15em; margin-right: .8rem; }
 #ritam-ispis.greska { letter-spacing: normal; font-size: .9rem; color: var(--muted); }
+
+/* ---------- uokvireni matematički iskazi i dokazi ---------- */
+.mat-okvir { border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 6px;
+             padding: .2rem 1rem; margin: 1rem 0; background: rgba(255,255,255,.03); }
+.mat-okvir.dokaz { border-left-color: var(--line); border-style: dashed; border-left-style: solid; background: transparent; }

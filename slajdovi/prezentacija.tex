@@ -1,0 +1,1214 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usefonttheme{professionalfonts}
+\usepackage{fontspec}
+\setsansfont{Fira Sans}[BoldFont={Fira Sans SemiBold}]
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{DejaVu Math TeX Gyre}
+\usepackage{polyglossia}
+\setdefaultlanguage{croatian}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,shapes.misc}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,array,tabularx}
+\usepackage{qrcode}
+
+% ---------- boje (iste kao na web-stranici) ----------
+\definecolor{pozadina}{HTML}{0B1218}
+\definecolor{panel}{HTML}{132029}
+\definecolor{line}{HTML}{2A3E50}
+\definecolor{ink}{HTML}{E7EEF3}
+\definecolor{muted}{HTML}{8FA2B1}
+\definecolor{mint}{HTML}{66E3C4}
+\definecolor{amber}{HTML}{F2C14E}
+
+\setbeamercolor{background canvas}{bg=pozadina}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=mint}
+\setbeamercolor{alerted text}{fg=mint}
+\setbeamercolor{itemize item}{fg=mint}
+\setbeamercolor{enumerate item}{fg=mint}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{.15em}{\tikz\fill[mint] (0,0) circle (1.8pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{.15em}{\tikz\draw[mint] (0,0) circle (1.6pt);}}
+\setbeamertemplate{enumerate item}{\color{mint}\bfseries\insertenumlabel.}
+\setlength{\leftmargini}{1.1em}
+\hypersetup{colorlinks=true,linkcolor=mint,urlcolor=mint,pdftitle={Računalno generiranje glazbe},pdfauthor={Sara Grgurić}}
+
+\newcommand\web{https://saragrguric.github.io/Racunalno-generiranje-glazbe/}
+\newcommand\kratkiweb{saragrguric.github.io/Racunalno-generiranje-glazbe}
+
+% ---------- dijelovi izlaganja (za traku na dnu) ----------
+\newcommand\dijelovi{1/Uvod,2/Glazba kao brojevi,3/Markovljevi lanci,4/Ritam,5/Napetost,6/Implementacija,7/Zaključak}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{.55em}%
+  {\color{mint}\fontsize{7.5}{9}\selectfont\bfseries\addfontfeature{LetterSpace=12}%
+   \ifnum\value{section}>0 DIO \thesection\enspace·\enspace\MakeUppercase{\insertsectionhead}\fi}\par
+  \vspace{.15em}%
+  {\fontsize{19}{22}\selectfont\bfseries\insertframetitle}\par
+  \vspace{-.2em}}
+
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,.75cm);
+    \pgfmathsetlengthmacro\sir{(\paperwidth-2.6cm)/7}
+    \foreach \i/\n in \dijelovi {
+      \pgfmathsetlengthmacro\x{.7cm+(\i-1)*\sir}
+      \ifnum\i=\value{section}
+        \draw[mint,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
+        \node[anchor=west,text=mint,font=\fontsize{6}{7}\selectfont\bfseries,inner sep=0] at (\x+1pt,.3cm) {\n};
+      \else
+        \ifnum\i<\value{section}
+          \draw[mint!45!pozadina,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
+        \else
+          \draw[line,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
+        \fi
+        \node[anchor=west,text=muted,font=\fontsize{6}{7}\selectfont,inner sep=0] at (\x+1pt,.3cm) {\n};
+      \fi
+    }
+    \node[anchor=east,text=muted,font=\fontsize{7}{8}\selectfont] at (\paperwidth-.6cm,.42cm) {\insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}}
+
+% ---------- okviri ----------
+\tcbset{base/.style={enhanced,before upper=\raggedright,colback=panel,colframe=line,boxrule=.5pt,arc=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=4pt,after skip=4pt,fontupper=\small,coltext=ink}}
+\newtcolorbox{tm}[1][]{base,borderline west={2.5pt}{0pt}{mint},#1}
+\newtcolorbox{dokaz}[1][]{base,colback=pozadina,borderline west={2.5pt}{0pt}{line},
+  frame style={dashed,draw=line},#1}
+\newtcolorbox{kartica}[1][]{base,colback=panel,#1}
+\newcommand\kw[1]{{\color{mint}\bfseries #1}}
+\newcommand\pojam[1]{{\color{mint}\itshape #1}}
+\newcommand\izvor[1]{{\scriptsize\color{muted}(#1)}}
+\newcommand\kraj{\hfill$\square$}
+
+% gumb koji vodi na odgovarajući dio web-stranice
+\newcommand\poslusaj[2]{\href{\web\##1}{\tikz[baseline=(b.base)]{\node[fill=mint,rounded corners=8pt,inner xsep=9pt,inner ysep=4.5pt,font=\small\bfseries,text=pozadina](b){\hspace{10pt}#2}; \fill[pozadina] ([xshift=9pt,yshift=-3.2pt]b.west) -- ++(0,6.4pt) -- ++(5.6pt,-3.2pt) -- cycle;}}}
+
+% razdjelni slajd za početak dijela
+\newcommand\dio[2]{%
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[pozadina] (current page.south west) rectangle (current page.north east);
+    \node[anchor=west,text=mint!18!pozadina,font=\fontsize{150}{150}\selectfont\bfseries] at ([xshift=.6cm,yshift=.3cm]current page.west) {0\thesection};
+    \node[anchor=west,text=mint,font=\fontsize{9}{10}\selectfont\bfseries\addfontfeature{LetterSpace=15}] at ([xshift=1.6cm,yshift=1.25cm]current page.west) {DIO \thesection\ OD 7};
+    \node[anchor=west,text=ink,font=\fontsize{30}{34}\selectfont\bfseries] at ([xshift=1.6cm,yshift=.3cm]current page.west) {\insertsectionhead};
+    \node[anchor=north west,text=muted,font=\large,text width=11cm] at ([xshift=1.6cm,yshift=-.45cm]current page.west) {#1};
+    \foreach \i/\n in \dijelovi {
+      \pgfmathsetmacro\y{2.9-(\i-1)*.42}
+      \ifnum\i=\value{section}
+        \node[anchor=east,text=mint,font=\scriptsize\bfseries,text height=1.6ex,text depth=.4ex] at ([xshift=-1cm,yshift=\y cm]current page.east) {\n\enspace\tikz\fill[mint] (0,0) circle (2.4pt);};
+      \else
+        \node[anchor=east,text=muted!70,font=\scriptsize,text height=1.6ex,text depth=.4ex] at ([xshift=-1cm,yshift=\y cm]current page.east) {\n\enspace\tikz\draw[muted!70] (0,0) circle (2.4pt);};
+      \fi
+    }
+  \end{tikzpicture}
+\end{frame}}
+
+% ---------- klavijatura od C4 do G5 ----------
+\newcommand\klavijatura{%
+\begin{tikzpicture}[x=.5cm,y=.85cm]
+  \foreach \k/\n in {0/C4,1/D4,2/E4,3/F4,4/G4,5/A4,6/H4,7/C5,8/D5,9/E5,10/F5,11/G5}{
+    \fill[ink,rounded corners=1.5pt] (\k+.03,0) rectangle ++(.94,2.1);
+    \node[text=pozadina,font=\fontsize{5}{6}\selectfont\bfseries] at (\k+.5,.25) {\n};
+    \node[text=mint,font=\scriptsize\bfseries] at (\k+.5,-.3) {\k};
+  }
+  \foreach \x in {1,2,4,5,6,8,9,11}{ \fill[pozadina] (\x-.3,.8) rectangle ++(.6,1.3); }
+  \node[text=muted,font=\scriptsize,anchor=east] at (-.15,-.3) {$k=$};
+\end{tikzpicture}}
+
+\title{Računalno generiranje glazbe}
+\author{Sara Grgurić}
+\date{11. 12. 2026.}
+
+\begin{document}
+
+% ================= NASLOV =================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[pozadina] (current page.south west) rectangle (current page.north east);
+    % ukrasni euklidski krug E(5,8) desno
+    \begin{scope}[shift={([xshift=-2.6cm,yshift=.2cm]current page.east)},scale=1.75]
+      \draw[line,thick] (0,0) circle (1);
+      \foreach \j in {0,...,7}{\pgfmathtruncatemacro\r{mod(\j*5,8)}
+        \ifnum\r<5 \fill[mint] ({90-45*\j}:1) circle (2.2pt); \else \draw[muted] ({90-45*\j}:1) circle (1.6pt); \fi}
+      \draw[mint,thick] (90:1)--(0:1)--(-90:1)--(-135:1)--(135:1)--cycle;
+      \fill[mint,opacity=.12] (90:1)--(0:1)--(-90:1)--(-135:1)--(135:1)--cycle;
+    \end{scope}
+  \end{tikzpicture}
+  \vspace*{1.2cm}
+  {\color{mint}\fontsize{9}{10}\selectfont\bfseries\addfontfeature{LetterSpace=15}SEMINAR · RAČUNARSTVO I MATEMATIKA}\par\vspace{.5em}
+  {\fontsize{32}{36}\selectfont\bfseries Računalno\\[.1em] generiranje glazbe}\par\vspace{.6em}
+  {\large\color{muted} Kako računalo može skladati?}\par\vspace{1.6cm}
+  {\bfseries Sara Grgurić}\par
+  {\small\color{muted} PMF -- Matematički odsjek \enspace·\enspace 11. 12. 2026.}\par\vspace{.6em}
+  {\small\href{\web}{\kratkiweb}}
+\end{frame}
+
+% ================= PLAN =================
+\begin{frame}{Plan izlaganja}
+  \vspace{.4em}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \i/\n/\o in {1/Uvod/što radim i zašto,2/Glazba kao brojevi/{ton, frekvencija, stupanj},3/Markovljevi lanci/od slučajnih tonova do lanca,4/Ritam/euklidski ritmovi,5/Napetost/glazba koja prati igru,6/Implementacija/od broja do zvuka,7/Zaključak/ograničenja i literatura}{
+      \pgfmathsetmacro\x{mod(\i-1,4)*3.6}
+      \pgfmathsetmacro\y{-floor((\i-1)/4)*2.55}
+      \draw[line,fill=panel,rounded corners=4pt] (\x,\y) rectangle ++(3.35,-2.25);
+      \node[anchor=north west,text=mint,font=\fontsize{22}{22}\selectfont\bfseries] at (\x+.15,\y-.1) {0\i};
+      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=3cm] at (\x+.18,\y-.95) {\n};
+      \node[anchor=north west,text=muted,font=\scriptsize,text width=3cm] at (\x+.18,\y-1.62) {\o};
+    }
+    \node[anchor=north west,text width=3.2cm,font=\scriptsize,text=muted] at (10.95,-2.65) {Svaki stupanj generatora može se poslušati na web-stranici:\\[.4em] \poslusaj{uvod}{Web-stranica}};
+  \end{tikzpicture}
+\end{frame}
+
+% =====================================================
+\section{Uvod}
+\dio{Što radim, koje su mogućnosti i zašto sam odabrala ovaj put.}
+
+\begin{frame}{Gdje treba glazba koja se ne ponavlja?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.32\textwidth}
+      \begin{kartica}[equal height group=u1]
+        \kw{Videoigre}\par\smallskip
+        Igrač satima luta svijetom, a snimljena glazba se počne ponavljati.\par\smallskip \izvor{Kosak, 2008.}
+      \end{kartica}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \begin{kartica}[equal height group=u1]
+        \kw{Glazba koja prati igru}\par\smallskip
+        Smiri se dok igrač istražuje, a ubrza kad se približi opasnost.\par\smallskip \izvor{Prechtl, 2016.}
+      \end{kartica}
+    \end{column}
+    \begin{column}{.32\textwidth}
+      \begin{kartica}[equal height group=u1]
+        \kw{Ambijentalna glazba}\par\smallskip
+        Glazba za opuštanje ili koncentraciju koja traje satima.
+      \end{kartica}
+    \end{column}
+  \end{columns}
+  \vspace{.5em}
+  \begin{tm}
+    \begin{tabularx}{\linewidth}{@{}>{\color{mint}\itshape}l >{\raggedright\arraybackslash}X@{}}
+      algoritamska kompozicija & skladanje automatizirano računalnim postupcima\\[2pt]
+      generativna glazba & algoritam svira uživo i glazba se neprestano mijenja\\[2pt]
+      adaptivna glazba & glazba se prilagođava igraču ili okolini \hfill\izvor{Fernández i Vico, 2013.}
+    \end{tabularx}
+  \end{tm}
+\end{frame}
+
+\begin{frame}{Kratka povijest}
+  \vspace{.9em}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[line,line width=1.5pt] (0,0) -- (13.9,0);
+    \foreach \x/\g/\t/\o in {
+      1.25/1757./Kirnberger/prva glazbena igra s kockicama,
+      4.1/1792./„Mozartova“ igra/objavljena nakon njegove smrti; nije sigurno da ju je on napisao,
+      6.95/1956./Pinkerton/stroj koji melodije slaže prema vjerojatnostima iz dječjih pjesmica,
+      9.8/1957./Illiac Suite/Hiller i Isaacson: gudački kvartet iz pravila i Markovljevih lanaca,
+      12.65/danas/neuronske mreže/veliki modeli koji stvaraju cijele pjesme}{
+      \fill[mint] (\x,0) circle (4pt); \fill[pozadina] (\x,0) circle (1.8pt);
+      \node[anchor=south,text=mint,font=\small\bfseries] at (\x,.25) {\g};
+      \node[anchor=north,text=ink,font=\small\bfseries] at (\x,-.3) {\t};
+      \node[anchor=north,text=muted,font=\scriptsize,text width=2.75cm,align=center] at (\x,-.8) {\o};
+    }
+    % kockice
+    \begin{scope}[shift={(.6,1.05)},scale=.45]
+      \draw[ink,rounded corners=3pt,thick] (0,0) rectangle (1,1); \foreach \p in {(.25,.25),(.75,.75),(.5,.5)} \fill[ink] \p circle (1.6pt);
+      \draw[ink,rounded corners=3pt,thick,rotate around={18:(1.9,.5)}] (1.4,0) rectangle (2.4,1);
+      \foreach \p in {(1.65,.25),(2.15,.25),(1.65,.75),(2.15,.75)} \fill[ink,rotate around={18:(1.9,.5)}] \p circle (1.6pt);
+    \end{scope}
+  \end{tikzpicture}
+  \vspace{.3em}
+  \begin{tm}
+    Zbroj dviju kockica najčešće je 7, pa se neki taktovi čuju mnogo češće od drugih: \kw{slučaj s vjerojatnostima} prisutan je od samog početka.\hfill\izvor{Herremans i sur., 2017.; Fernández i Vico, 2013.}
+  \end{tm}
+\end{frame}
+
+\begin{frame}{Mogućnosti: kako računalo može skladati?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{kartica}[equal height group=u2]
+        \kw{1. Slaganje gotovih isječaka}\par\smallskip
+        Glazbenici skladaju niz isječaka, a računalo ih u stvarnom vremenu spaja i slaže, svaki put drugačije.
+      \end{kartica}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{kartica}[equal height group=u2,borderline west={2.5pt}{0pt}{mint}]
+        \kw{2. Skladanje u vjerojatnostima}\par\smallskip
+        Računalo dobiva vjerojatnosti: koji ton dobro slijedi iza kojeg i koliko često.\par\smallskip
+        {\scriptsize\color{muted}„skladamo u vjerojatnostima“, A. McLeran o igri \emph{Spore} (Kosak, 2008.)}
+      \end{kartica}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  {\small\color{muted} Šest skupina metoda računalnog skladanja \izvor{Fernández i Vico, 2013.}:}\par\vspace{.5em}
+  \begin{tikzpicture}[every node/.style={draw=line,fill=panel,rounded corners=10pt,inner xsep=8pt,inner ysep=5pt,font=\small,text=ink}]
+    \node (a) {gramatike};
+    \node[right=4pt of a] (b) {sustavi temeljeni na znanju};
+    \node[right=4pt of b,fill=mint,draw=mint,text=pozadina,font=\small\bfseries] (c) {Markovljevi lanci};
+    \node[below=6pt of a.south west,anchor=north west] (d) {neuronske mreže};
+    \node[right=4pt of d] (e) {evolucijski algoritmi};
+    \node[right=4pt of e] (f) {samosličnost i stanični automati};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Moj put kroz seminar}
+  \vspace{.1em}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \i/\n/\o in {
+      1/Slučajni tonovi/svaki ton jednako vjerojatan,
+      2/Lanac iz pravila/sljedeći ton ovisi o trenutnom,
+      3/Lanac iz melodija/vjerojatnosti iz šest pjesama,
+      4/Lanci višeg reda/pamti više tonova unatrag,
+      5/Euklidski ritam/kada ton svira,
+      6/Napetost/glazba prati igru}{
+      \pgfmathsetmacro\x{(\i-1)*2.33}
+      \pgfmathsetmacro\h{.7+(\i-1)*.14}
+      \fill[mint!\the\numexpr 20+\i*12\relax!pozadina,rounded corners=2pt] (\x,0) rectangle ++(2.15,\h);
+      \node[text=mint,font=\fontsize{18}{18}\selectfont\bfseries,anchor=south west] at (\x,\h+.05) {\i};
+      \draw[line,fill=panel,rounded corners=4pt] (\x,-.15) rectangle ++(2.15,-1.85);
+      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=1.95cm] at (\x+.08,-.22) {\n};
+      \node[anchor=north west,text=muted,font=\scriptsize,text width=1.95cm] at (\x+.08,-.95) {\o};
+    }
+    \draw[-{Stealth[length=7pt]},mint,thick] (0,-2.25) -- node[below,font=\scriptsize,text=muted]{svaki korak popravlja ono što prethodnom nedostaje} (13.8,-2.1);
+  \end{tikzpicture}
+  \vfill
+  \begin{tm}
+    \kw{Zašto Markovljevi lanci?}\enspace najpoznatija metoda skladanja u vjerojatnostima \enspace·\enspace jasna matematika \enspace·\enspace malo podataka \enspace·\enspace radi u pregledniku
+  \end{tm}
+\end{frame}
+
+% =====================================================
+\section{Glazba kao brojevi}
+\dio{Kako računalu objasniti što je ton.}
+
+\begin{frame}{Ton je broj}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      Zvuk čistog tona je titranje zraka:
+      \[ y(t)=A\sin(2\pi f t) \]
+      \begin{itemize}\small
+        \item amplituda $A$ \;$\to$\; glasnoća
+        \item frekvencija $f$ (Hz) \;$\to$\; visina tona
+        \item računalo val pamti kao niz brojeva, najčešće \kw{44\,100 vrijednosti u sekundi}
+      \end{itemize}
+      \medskip
+      Za sviranje tona dovoljni su \kw{frekvencija i trajanje}. Ostalo radi \pojam{Web Audio API}.\par
+      \izvor{Donahue, 2026., 3.1}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \draw[line,->] (0,0) -- (6.3,0) node[right,text=muted,font=\scriptsize]{$t$};
+        \draw[line,->] (0,-1.5) -- (0,1.6) node[above,text=muted,font=\scriptsize]{$y$};
+        \draw[mint,thick,domain=0:6,samples=200,smooth] plot (\x,{1.2*sin(\x*3*60)});
+        \draw[amber,thick,domain=0:6,samples=200,smooth,opacity=.8] plot (\x,{.6*sin(\x*6*60)});
+        \draw[decorate,decoration={brace,amplitude=4pt},muted] (-.15,0) -- (-.15,1.2) node[midway,left=4pt,font=\scriptsize]{$A$};
+        \node[mint,font=\scriptsize,anchor=east] at (6,1.45) {frekvencija $f$};
+        \node[amber,font=\scriptsize,anchor=east] at (6,-1.45) {dvostruka $f$: oktava više};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Od frekvencije do stupnja ljestvice}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \small
+      \kw{Oktava} je omjer frekvencija $2:1$, podijeljen na 12 polustepena:
+      $q^{12}=2$, pa $q=2^{1/12}$. Tonove numeriramo \pojam{MIDI brojevima}, uz A4 $=69$ i $440$ Hz:
+      \[ f(p)=440\cdot 2^{(p-69)/12}. \]
+      \pojam{Durska ljestvica} kao razmaci od tonike:
+      \[ s=(0,\,2,\,4,\,5,\,7,\,9,\,11) \]
+      Stupanj $k$ pretvaramo u MIDI broj:
+      \[ m(k)=t+s_{\,k \bmod 7}+12\left\lfloor \tfrac{k}{7}\right\rfloor. \]
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \vspace{.6em}
+      \centering\klavijatura\par\vspace{.9em}
+      \begin{tm}
+        \kw{Stanja modela:} 12 stupnjeva C-dura, od C4 ($k=0$) do G5 ($k=11$).\\[2pt]
+        Svaki odabrani ton pripada ljestvici, a promjena tonaliteta je besplatna.
+      \end{tm}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================
+\section{Markovljevi lanci}
+\dio{Od sasvim slučajnih tonova do lanca naučenog iz melodija.}
+
+\begin{frame}{Prvi pokušaj: sasvim slučajno}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.56\textwidth}
+      \small
+      Tonovi $X_1,X_2,\dots$ su nezavisni i jednoliko raspoređeni:
+      \[ P(X_t=k)=\tfrac1n,\qquad k=0,\dots,n-1. \]
+      Takav niz slučajnih varijabli je \pojam{stohastički proces} \izvor{Donahue, 2026., 14.0}.\par\medskip
+      Mjera „besciljnosti“: \kw{skok} $|X_{t+1}-X_t|$.\vspace{-.3em}
+      \begin{tm}
+        \kw{Tvrdnja.} Ako su $X$ i $Y$ nezavisni i jednoliko raspoređeni na $\{0,\dots,n-1\}$, onda je
+        \[ E|X-Y|=\frac{n^2-1}{3n}. \]
+      \end{tm}
+    \end{column}
+    \begin{column}{.4\textwidth}
+      \centering\small Prosječni skok (u stupnjevima)\par\vspace{.5em}
+      \begin{tikzpicture}[x=1cm,y=.5cm]
+        \fill[amber] (0,0) rectangle (1.3,3.97); \node[above,font=\small\bfseries] at (.65,3.97) {3,97};
+        \fill[mint] (2,0) rectangle (3.3,1.2); \node[above,font=\small\bfseries] at (2.65,1.2) {$\approx$1,2};
+        \draw[line] (-.3,0) -- (3.6,0);
+        \node[below,font=\scriptsize,text=muted,align=center] at (.65,0) {slučajno\\$n=12$};
+        \node[below,font=\scriptsize,text=muted,align=center] at (2.65,0) {dječje\\pjesme};
+      \end{tikzpicture}\par\vspace{.4em}
+      {\scriptsize\color{muted}$n=12$: $\tfrac{143}{36}\approx 3{,}97$, više od tri puta više nego u pravim melodijama}\par\bigskip
+      \poslusaj{slucajno}{Poslušaj slučajne tonove}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Skica dokaza i što nedostaje}
+  \begin{dokaz}
+    \kw{Dokaz.} Svaki od $n^2$ parova $(i,j)$ ima vjerojatnost $1/n^2$. Za $d\ge1$ ima $n-d$ parova s $j=i+d$ i isto toliko s $j=i-d$:
+    \vspace{-.4em}\[ P(|X-Y|=d)=\frac{2(n-d)}{n^2},\qquad d=1,\dots,n-1. \]\vspace{-1.4em}
+    \begin{align*} E|X-Y|&=\sum_{d=1}^{n-1} d\cdot\frac{2(n-d)}{n^2}
+      =\frac{2}{n^2}\Bigl(n\sum_{d=1}^{n-1}d-\sum_{d=1}^{n-1}d^2\Bigr)\\
+      &=\frac{2}{n^2}\cdot\frac{n(n-1)(n+1)}{6}=\frac{n^2-1}{3n}. \qquad\square \end{align*}\vspace{-.8em}
+  \end{dokaz}
+  \begin{tm}
+    \kw{Što nedostaje?}\enspace Nema tonike kojoj se melodija vraća i nema veze: sljedeći ton treba \emph{ovisiti} o trenutnom.
+  \end{tm}
+\end{frame}
+
+\begin{frame}{Drugi pokušaj: Markovljev lanac}
+  \begin{tm}
+    \kw{Definicija} \izvor{Levin i Peres, 2017., 1.1; Donahue, 2026., 14.1}\kw{.}
+    Niz $X_0,X_1,\dots$ s vrijednostima u $\{0,\dots,n-1\}$ je \pojam{Markovljev lanac} s matricom prijelaza $P=(p_{ij})$ ako
+    \[ P(X_{t+1}=j\mid X_t=i,\,X_{t-1}=x_{t-1},\dots,X_0=x_0)=P(X_{t+1}=j\mid X_t=i)=p_{ij}. \]
+  \end{tm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \small
+      \begin{itemize}
+        \item \pojam{Markovljevo svojstvo}: sljedeći ton ovisi samo o trenutnom
+        \item matrica je \pojam{stohastička}: $p_{ij}\ge 0$, $\sum_j p_{ij}=1$
+        \item vjerojatnost niza je umnožak prijelaza: $P(\text{C}\to\text{E}\to\text{G})=0{,}5\cdot0{,}4=0{,}2$
+      \end{itemize}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \begin{tikzpicture}[>={Stealth[length=5pt]},font=\scriptsize,
+          st/.style={circle,draw=mint,fill=panel,thick,minimum size=.8cm,font=\small\bfseries,text=ink},
+          e/.style={->,muted,thick},l/.style={text=ink,fill=pozadina,inner sep=1pt}]
+        \node[st] (C) at (0,0) {C};
+        \node[st] (E) at (3,0) {E};
+        \node[st] (G) at (1.5,-2.2) {G};
+        \draw[e,mint] (C) to[bend left=18] node[l,above]{0,5} (E);
+        \draw[e] (E) to[bend left=18] node[l,below]{0,3} (C);
+        \draw[e] (E) to[bend left=18] node[l,right]{0,4} (G);
+        \draw[e] (G) to[bend left=18] node[l,below right]{0,2} (E);
+        \draw[e] (C) to[bend left=18] node[l,below left]{0,3} (G);
+        \draw[e] (G) to[bend left=18] node[l,left]{0,6} (C);
+        \draw[e] (C) to[loop left,looseness=6] node[l,left]{0,2} (C);
+        \draw[e] (E) to[loop right,looseness=6] node[l,right]{0,3} (E);
+        \draw[e] (G) to[loop below,looseness=6] node[l,below]{0,2} (G);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Kako se bira sljedeći ton?}
+  \small
+  \vspace{-.3em}Računalo zna dati samo $u$ jednoliko na $[0,1)$. Izračunamo kumulativne zbrojeve $S_j=p_{i0}+\dots+p_{ij}$ i uzmemo najmanji $j$ za koji je $u<S_j$: to je \pojam{inverzna transformacija} \izvor{Devroye, 1986., III.2}.
+  \begin{center}
+  \begin{tikzpicture}[x=11cm,y=1cm]
+    \fill[mint!85!pozadina] (0,0) rectangle (.5,.7); \node[text=pozadina,font=\bfseries] at (.25,.35) {C \enspace 0,5};
+    \fill[mint!55!pozadina] (.5,0) rectangle (.8,.7); \node[text=pozadina,font=\bfseries] at (.65,.35) {E \enspace 0,3};
+    \fill[mint!30!pozadina] (.8,0) rectangle (1,.7); \node[text=ink,font=\bfseries] at (.9,.35) {G \enspace 0,2};
+    \foreach \x/\l in {0/0,.5/{0,5},.8/{0,8},1/1}{\draw[muted] (\x,0) -- (\x,-.15); \node[below,text=muted,font=\scriptsize] at (\x,-.15) {$\l$};}
+    \draw[amber,thick,-{Stealth}] (.62,1.35) -- (.62,.75); \node[above,text=amber,font=\small\bfseries] at (.62,1.35) {$u=0{,}62$ \;$\Rightarrow$\; E};
+  \end{tikzpicture}
+  \end{center}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \begin{tm}[equal height group=u4]\kw{Tvrdnja.} Ovako odabrano stanje ima točno vjerojatnost $p_{ij}$.\end{tm}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \begin{dokaz}[equal height group=u4]\kw{Dokaz.} Za jednoliki $u$ je $P(a\le u<b)=b-a$, pa je
+        $P(\text{izabran } j)=S_j-S_{j-1}=p_{ij}$. \kraj\end{dokaz}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Matrica iz glazbenih pravila}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+\begin{tikzpicture}[x=0.34cm,y=0.34cm,font=\tiny]
+\node[anchor=east,text=muted] at (-0.1,-0.5) {C4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (0.5,0.15) {C4};
+\fill[panel] (0,0) rectangle ++(1,-1);
+\fill[mint!64!panel] (1,0) rectangle ++(1,-1);
+\node[text=pozadina] at (1.5,-0.5) {0{,}4};
+\fill[mint!53!panel] (2,0) rectangle ++(1,-1);
+\node[text=pozadina] at (2.5,-0.5) {0{,}3};
+\fill[panel] (3,0) rectangle ++(1,-1);
+\fill[mint!41!panel] (4,0) rectangle ++(1,-1);
+\fill[panel] (5,0) rectangle ++(1,-1);
+\fill[panel] (6,0) rectangle ++(1,-1);
+\fill[mint!29!panel] (7,0) rectangle ++(1,-1);
+\fill[panel] (8,0) rectangle ++(1,-1);
+\fill[panel] (9,0) rectangle ++(1,-1);
+\fill[panel] (10,0) rectangle ++(1,-1);
+\fill[panel] (11,0) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-1.5) {D4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (1.5,0.15) {D4};
+\fill[mint!64!panel] (0,-1) rectangle ++(1,-1);
+\node[text=pozadina] at (0.5,-1.5) {0{,}4};
+\fill[panel] (1,-1) rectangle ++(1,-1);
+\fill[mint!64!panel] (2,-1) rectangle ++(1,-1);
+\node[text=pozadina] at (2.5,-1.5) {0{,}4};
+\fill[mint!29!panel] (3,-1) rectangle ++(1,-1);
+\fill[mint!29!panel] (4,-1) rectangle ++(1,-1);
+\fill[panel] (5,-1) rectangle ++(1,-1);
+\fill[panel] (6,-1) rectangle ++(1,-1);
+\fill[panel] (7,-1) rectangle ++(1,-1);
+\fill[panel] (8,-1) rectangle ++(1,-1);
+\fill[panel] (9,-1) rectangle ++(1,-1);
+\fill[panel] (10,-1) rectangle ++(1,-1);
+\fill[panel] (11,-1) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-2.5) {E4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (2.5,0.15) {E4};
+\fill[mint!41!panel] (0,-2) rectangle ++(1,-1);
+\fill[mint!53!panel] (1,-2) rectangle ++(1,-1);
+\node[text=pozadina] at (1.5,-2.5) {0{,}3};
+\fill[panel] (2,-2) rectangle ++(1,-1);
+\fill[mint!53!panel] (3,-2) rectangle ++(1,-1);
+\node[text=pozadina] at (3.5,-2.5) {0{,}3};
+\fill[mint!41!panel] (4,-2) rectangle ++(1,-1);
+\fill[panel] (5,-2) rectangle ++(1,-1);
+\fill[panel] (6,-2) rectangle ++(1,-1);
+\fill[panel] (7,-2) rectangle ++(1,-1);
+\fill[panel] (8,-2) rectangle ++(1,-1);
+\fill[panel] (9,-2) rectangle ++(1,-1);
+\fill[panel] (10,-2) rectangle ++(1,-1);
+\fill[panel] (11,-2) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-3.5) {F4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (3.5,0.15) {F4};
+\fill[panel] (0,-3) rectangle ++(1,-1);
+\fill[mint!29!panel] (1,-3) rectangle ++(1,-1);
+\fill[mint!76!panel] (2,-3) rectangle ++(1,-1);
+\node[text=pozadina] at (2.5,-3.5) {0{,}5};
+\fill[panel] (3,-3) rectangle ++(1,-1);
+\fill[mint!53!panel] (4,-3) rectangle ++(1,-1);
+\node[text=pozadina] at (4.5,-3.5) {0{,}3};
+\fill[mint!29!panel] (5,-3) rectangle ++(1,-1);
+\fill[panel] (6,-3) rectangle ++(1,-1);
+\fill[panel] (7,-3) rectangle ++(1,-1);
+\fill[panel] (8,-3) rectangle ++(1,-1);
+\fill[panel] (9,-3) rectangle ++(1,-1);
+\fill[panel] (10,-3) rectangle ++(1,-1);
+\fill[panel] (11,-3) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-4.5) {G4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (4.5,0.15) {G4};
+\fill[panel] (0,-4) rectangle ++(1,-1);
+\fill[panel] (1,-4) rectangle ++(1,-1);
+\fill[mint!41!panel] (2,-4) rectangle ++(1,-1);
+\fill[mint!41!panel] (3,-4) rectangle ++(1,-1);
+\fill[mint!29!panel] (4,-4) rectangle ++(1,-1);
+\fill[mint!53!panel] (5,-4) rectangle ++(1,-1);
+\node[text=pozadina] at (5.5,-4.5) {0{,}3};
+\fill[panel] (6,-4) rectangle ++(1,-1);
+\fill[mint!41!panel] (7,-4) rectangle ++(1,-1);
+\fill[panel] (8,-4) rectangle ++(1,-1);
+\fill[panel] (9,-4) rectangle ++(1,-1);
+\fill[panel] (10,-4) rectangle ++(1,-1);
+\fill[panel] (11,-4) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-5.5) {A4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (5.5,0.15) {A4};
+\fill[panel] (0,-5) rectangle ++(1,-1);
+\fill[panel] (1,-5) rectangle ++(1,-1);
+\fill[panel] (2,-5) rectangle ++(1,-1);
+\fill[mint!29!panel] (3,-5) rectangle ++(1,-1);
+\fill[mint!64!panel] (4,-5) rectangle ++(1,-1);
+\node[text=pozadina] at (4.5,-5.5) {0{,}4};
+\fill[panel] (5,-5) rectangle ++(1,-1);
+\fill[mint!53!panel] (6,-5) rectangle ++(1,-1);
+\node[text=pozadina] at (6.5,-5.5) {0{,}3};
+\fill[mint!41!panel] (7,-5) rectangle ++(1,-1);
+\fill[panel] (8,-5) rectangle ++(1,-1);
+\fill[panel] (9,-5) rectangle ++(1,-1);
+\fill[panel] (10,-5) rectangle ++(1,-1);
+\fill[panel] (11,-5) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-6.5) {H4};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (6.5,0.15) {H4};
+\fill[panel] (0,-6) rectangle ++(1,-1);
+\fill[panel] (1,-6) rectangle ++(1,-1);
+\fill[panel] (2,-6) rectangle ++(1,-1);
+\fill[panel] (3,-6) rectangle ++(1,-1);
+\fill[mint!29!panel] (4,-6) rectangle ++(1,-1);
+\fill[mint!41!panel] (5,-6) rectangle ++(1,-1);
+\fill[panel] (6,-6) rectangle ++(1,-1);
+\fill[mint!100!panel] (7,-6) rectangle ++(1,-1);
+\node[text=pozadina] at (7.5,-6.5) {0{,}7};
+\fill[panel] (8,-6) rectangle ++(1,-1);
+\fill[panel] (9,-6) rectangle ++(1,-1);
+\fill[panel] (10,-6) rectangle ++(1,-1);
+\fill[panel] (11,-6) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-7.5) {C5};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (7.5,0.15) {C5};
+\fill[panel] (0,-7) rectangle ++(1,-1);
+\fill[panel] (1,-7) rectangle ++(1,-1);
+\fill[panel] (2,-7) rectangle ++(1,-1);
+\fill[panel] (3,-7) rectangle ++(1,-1);
+\fill[mint!41!panel] (4,-7) rectangle ++(1,-1);
+\fill[panel] (5,-7) rectangle ++(1,-1);
+\fill[mint!53!panel] (6,-7) rectangle ++(1,-1);
+\node[text=pozadina] at (6.5,-7.5) {0{,}3};
+\fill[mint!29!panel] (7,-7) rectangle ++(1,-1);
+\fill[mint!53!panel] (8,-7) rectangle ++(1,-1);
+\node[text=pozadina] at (8.5,-7.5) {0{,}3};
+\fill[mint!29!panel] (9,-7) rectangle ++(1,-1);
+\fill[panel] (10,-7) rectangle ++(1,-1);
+\fill[panel] (11,-7) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-8.5) {D5};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (8.5,0.15) {D5};
+\fill[panel] (0,-8) rectangle ++(1,-1);
+\fill[panel] (1,-8) rectangle ++(1,-1);
+\fill[panel] (2,-8) rectangle ++(1,-1);
+\fill[panel] (3,-8) rectangle ++(1,-1);
+\fill[panel] (4,-8) rectangle ++(1,-1);
+\fill[panel] (5,-8) rectangle ++(1,-1);
+\fill[mint!29!panel] (6,-8) rectangle ++(1,-1);
+\fill[mint!64!panel] (7,-8) rectangle ++(1,-1);
+\node[text=pozadina] at (7.5,-8.5) {0{,}4};
+\fill[panel] (8,-8) rectangle ++(1,-1);
+\fill[mint!64!panel] (9,-8) rectangle ++(1,-1);
+\node[text=pozadina] at (9.5,-8.5) {0{,}4};
+\fill[mint!29!panel] (10,-8) rectangle ++(1,-1);
+\fill[panel] (11,-8) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-9.5) {E5};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (9.5,0.15) {E5};
+\fill[panel] (0,-9) rectangle ++(1,-1);
+\fill[panel] (1,-9) rectangle ++(1,-1);
+\fill[panel] (2,-9) rectangle ++(1,-1);
+\fill[panel] (3,-9) rectangle ++(1,-1);
+\fill[panel] (4,-9) rectangle ++(1,-1);
+\fill[panel] (5,-9) rectangle ++(1,-1);
+\fill[panel] (6,-9) rectangle ++(1,-1);
+\fill[mint!41!panel] (7,-9) rectangle ++(1,-1);
+\fill[mint!53!panel] (8,-9) rectangle ++(1,-1);
+\node[text=pozadina] at (8.5,-9.5) {0{,}3};
+\fill[panel] (9,-9) rectangle ++(1,-1);
+\fill[mint!53!panel] (10,-9) rectangle ++(1,-1);
+\node[text=pozadina] at (10.5,-9.5) {0{,}3};
+\fill[mint!41!panel] (11,-9) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-10.5) {F5};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (10.5,0.15) {F5};
+\fill[panel] (0,-10) rectangle ++(1,-1);
+\fill[panel] (1,-10) rectangle ++(1,-1);
+\fill[panel] (2,-10) rectangle ++(1,-1);
+\fill[panel] (3,-10) rectangle ++(1,-1);
+\fill[panel] (4,-10) rectangle ++(1,-1);
+\fill[panel] (5,-10) rectangle ++(1,-1);
+\fill[panel] (6,-10) rectangle ++(1,-1);
+\fill[panel] (7,-10) rectangle ++(1,-1);
+\fill[mint!41!panel] (8,-10) rectangle ++(1,-1);
+\fill[mint!88!panel] (9,-10) rectangle ++(1,-1);
+\node[text=pozadina] at (9.5,-10.5) {0{,}6};
+\fill[panel] (10,-10) rectangle ++(1,-1);
+\fill[mint!41!panel] (11,-10) rectangle ++(1,-1);
+\node[anchor=east,text=muted] at (-0.1,-11.5) {G5};
+\node[anchor=south,text=muted,rotate=90,anchor=west] at (11.5,0.15) {G5};
+\fill[panel] (0,-11) rectangle ++(1,-1);
+\fill[panel] (1,-11) rectangle ++(1,-1);
+\fill[panel] (2,-11) rectangle ++(1,-1);
+\fill[panel] (3,-11) rectangle ++(1,-1);
+\fill[mint!41!panel] (4,-11) rectangle ++(1,-1);
+\fill[panel] (5,-11) rectangle ++(1,-1);
+\fill[panel] (6,-11) rectangle ++(1,-1);
+\fill[mint!41!panel] (7,-11) rectangle ++(1,-1);
+\fill[panel] (8,-11) rectangle ++(1,-1);
+\fill[mint!53!panel] (9,-11) rectangle ++(1,-1);
+\node[text=pozadina] at (9.5,-11.5) {0{,}3};
+\fill[mint!53!panel] (10,-11) rectangle ++(1,-1);
+\node[text=pozadina] at (10.5,-11.5) {0{,}3};
+\fill[panel] (11,-11) rectangle ++(1,-1);
+\draw[line] (0,0) grid (12,-12);
+\node[text=muted,anchor=north] at (6,-12.2) {redak: trenutni ton \quad stupac: sljedeći ton};
+\end{tikzpicture}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \small
+      Donahue je vjerojatnosti zadao \kw{ručno}, za 12 tonova od C4 do G5 \izvor{Donahue, 2026., 14.1}:
+      \begin{itemize}
+        \item \kw{Blizina:} najčešće susjedni ton
+        \item \kw{Mali skokovi:} velikih skokova gotovo nema
+        \item \kw{Razrješenje:} vodeći ton H4 ide u C5 s vjerojatnošću 0,7
+      \end{itemize}
+      \medskip
+      Najveće vjerojatnosti su uz dijagonalu, a većina ih je 0.\par\bigskip
+      \poslusaj{pravila}{Poslušaj lanac iz pravila}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Što se događa kad lanac svira dugo?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \small
+      \begin{tm}
+        Razdioba $\pi$ je \pojam{stacionarna} ako je
+        \[ \pi P=\pi,\qquad \pi_i\ge0,\quad \textstyle\sum_i\pi_i=1. \]
+      \end{tm}
+      Ako se iz svakog tona može doći u svaki drugi i lanac nije periodičan, $\pi$ postoji, jedinstvena je i lanac joj se približava iz bilo kojeg početka.\par
+      \izvor{Levin i Peres, 2017., prop. 1.14, kor. 1.17, tm. 4.9}
+      \medskip
+      \begin{itemize}
+        \item tonovi C, E, G: \kw{oko 59\,\%} vremena
+        \item prosječni skok: \kw{oko 1,4} (slučajno: 3,97)
+      \end{itemize}
+    \end{column}
+    \begin{column}{.52\textwidth}
+      \centering\small Stacionarna razdioba Donahueova lanca\par\vspace{.6em}
+\begin{tikzpicture}[x=.62cm,y=11cm,font=\scriptsize]
+\fill[mint] (0.15,0) rectangle (0.85,0.0409731);
+\node[text=muted,below] at (0.5,0) {C4};
+\node[text=ink,above,font=\tiny] at (0.5,0.0409731) {4\,\%};
+\fill[muted!60] (1.15,0) rectangle (1.85,0.0531079);
+\node[text=muted,below] at (1.5,0) {D4};
+\node[text=ink,above,font=\tiny] at (1.5,0.0531079) {5\,\%};
+\fill[mint] (2.15,0) rectangle (2.85,0.0986496);
+\node[text=muted,below] at (2.5,0) {E4};
+\node[text=ink,above,font=\tiny] at (2.5,0.0986496) {10\,\%};
+\fill[muted!60] (3.15,0) rectangle (3.85,0.0712383);
+\node[text=muted,below] at (3.5,0) {F4};
+\node[text=ink,above,font=\tiny] at (3.5,0.0712383) {7\,\%};
+\fill[mint] (4.15,0) rectangle (4.85,0.147476);
+\node[text=muted,below] at (4.5,0) {G4};
+\node[text=ink,above,font=\tiny] at (4.5,0.147476) {15\,\%};
+\fill[muted!60] (5.15,0) rectangle (5.85,0.0683737);
+\node[text=muted,below] at (5.5,0) {A4};
+\node[text=ink,above,font=\tiny] at (5.5,0.0683737) {7\,\%};
+\fill[muted!60] (6.15,0) rectangle (6.85,0.0850344);
+\node[text=muted,below] at (6.5,0) {H4};
+\node[text=ink,above,font=\tiny] at (6.5,0.0850344) {9\,\%};
+\fill[mint] (7.15,0) rectangle (7.85,0.184769);
+\node[text=muted,below] at (7.5,0) {C5};
+\node[text=ink,above,font=\tiny] at (7.5,0.184769) {18\,\%};
+\fill[muted!60] (8.15,0) rectangle (8.85,0.0909167);
+\node[text=muted,below] at (8.5,0) {D5};
+\node[text=ink,above,font=\tiny] at (8.5,0.0909167) {9\,\%};
+\fill[mint] (9.15,0) rectangle (9.85,0.089092);
+\node[text=muted,below] at (9.5,0) {E5};
+\node[text=ink,above,font=\tiny] at (9.5,0.089092) {9\,\%};
+\fill[muted!60] (10.15,0) rectangle (10.85,0.0437923);
+\node[text=muted,below] at (10.5,0) {F5};
+\node[text=ink,above,font=\tiny] at (10.5,0.0437923) {4\,\%};
+\fill[mint] (11.15,0) rectangle (11.85,0.0265769);
+\node[text=muted,below] at (11.5,0) {G5};
+\node[text=ink,above,font=\tiny] at (11.5,0.0265769) {3\,\%};
+\draw[line] (0,0) -- (12,0);
+\end{tikzpicture}
+      \par\vspace{.2em}{\scriptsize\color{mint}$\blacksquare$\,\color{muted} tonovi toničnog akorda (C, E, G)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Treći pokušaj: matrica naučena iz melodija}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \small
+      \kw{Podaci:} šest dječjih pjesama iz zbirke \emph{Our Old Nursery Rhymes} \izvor{Moffat, 1911.}, prebačenih u C-dur i zapisanih kao stupnjevi.\par\medskip
+      $n_{ij}$ = koliko puta iza tona $i$ dolazi ton $j$, \;$n_i=\sum_j n_{ij}$:
+      \begin{tm}
+        \[ \hat p_{ij}=\frac{n_{ij}}{n_i} \]
+      \end{tm}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \small
+      \kw{Primjer} \izvor{Donahue, 2026., 14.1}: \emph{Blistaj, blistaj}\par\vspace{.4em}
+      \begin{tikzpicture}[x=.62cm]
+        \foreach \t[count=\i] in {C,C,G,G,A,A,G}{\node[draw=mint,fill=panel,rounded corners=2pt,minimum size=.5cm,font=\small\bfseries] at (\i,0) {\t};}
+      \end{tikzpicture}\par\vspace{.6em}
+      Prijelazi: C$\to$C, C$\to$G, G$\to$G, G$\to$A, A$\to$A, A$\to$G, pa je
+      \[ \hat p_{\text{CC}}=\hat p_{\text{CG}}=\hat p_{\text{GG}}=\hat p_{\text{GA}}=\hat p_{\text{AA}}=\hat p_{\text{AG}}=\tfrac12. \]
+      \par\bigskip
+      {\scriptsize\color{muted} Pjesme: Mary had a little lamb, Twinkle twinkle little star, Yankee Doodle, Here we go round the mulberry bush, Three blind mice, Jack and Jill.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Je li brojanje najbolja procjena?}
+  \small
+  \pojam{Vjerodostojnost} (engl. \emph{likelihood}): vjerojatnost da lanac s matricom $P$ odsvira baš opaženu melodiju,
+  \[ L(P)=p_{x_0x_1}\,p_{x_1x_2}\cdots p_{x_{N-1}x_N}=\prod_{i,j}p_{ij}^{\,n_{ij}}. \]
+  \begin{tm}
+    \kw{Teorem} \izvor{Anderson i Goodman, 1957.}\kw{.} Među svim stohastičkim matricama $P$ vjerodostojnost $L(P)$ je najveća za
+    $\hat p_{ij}=n_{ij}/n_i$ \;(za svaki ton $i$ s $n_i>0$).
+  \end{tm}
+  \vspace{.3em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \kw{Malo podataka:} neviđeni prijelaz dobije vjerojatnost 0. Zato izglađujemo:
+      \[ \hat p_{ij}=\frac{n_{ij}+\alpha}{n_i+n\alpha},\qquad \alpha=0{,}01 \]
+      \izvor{Jurafsky i Martin, 2024., 3.6.1 i 3.6.2}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      \centering
+      \poslusaj{naucena}{Poslušaj naučeni lanac}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Lanci višeg reda}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \small
+      \begin{tm}
+        \kw{Definicija.} Lanac je \pojam{reda $r$} ako sljedeći ton ovisi samo o zadnjih $r$ tonova, \pojam{kontekstu} $c$:
+        \[ P(X_{t+1}=j\mid X_t,\dots,X_{t-r+1}) \]
+      \end{tm}
+      \begin{itemize}
+        \item ništa novo: stanje je cijeli kontekst, pa vrijedi sve dosad
+        \item učenje brojanjem: $\hat p(j\mid c)=n_{cj}/n_c$
+        \item u literaturi: \pojam{n-gram} model, $n=r+1$ \izvor{Donahue, 2026., 14.1}
+      \end{itemize}
+    \end{column}
+    \begin{column}{.42\textwidth}
+      \begin{kartica}
+        \kw{Cijena}\par\smallskip\small
+        $12^{r+1}$ vjerojatnosti, a imamo samo \kw{280 tonova}.\par\smallskip
+        Na pjesmi \emph{Twinkle} različito od nule je
+        \kw{38,9\,\%} brojanja za red 1, a samo \kw{8,3\,\%} za red 2.\par\smallskip
+        Što je red veći, lanac više \kw{prepisuje} pjesme.\par
+        \izvor{Donahue, 2026., 14.1}
+      \end{kartica}
+      \vspace{.6em}\centering
+      \poslusaj{visi-red}{Usporedi red 1 i 3}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================
+\section{Ritam}
+\dio{Lanac zna koji ton svira, ali ne i kada. Euklidski ritmovi.}
+
+\begin{frame}{Takt kao niz koraka}
+  \small
+  Takt dijelimo na $n$ jednakih koraka, najčešće $n=16$ (šesnaestinke). Udarac zapisujemo s \texttt{x}, tišinu s \texttt{.}\par\medskip
+  \centering
+\begin{tikzpicture}[x=0.42cm,y=0.42cm]
+\fill[mint,rounded corners=1.5pt] (0.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (0.5,-.45) {0};
+\draw[line,rounded corners=1.5pt] (1.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (1.5,-.45) {1};
+\draw[line,rounded corners=1.5pt] (2.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (2.5,-.45) {2};
+\draw[line,rounded corners=1.5pt] (3.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (3.5,-.45) {3};
+\fill[mint,rounded corners=1.5pt] (4.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (4.5,-.45) {4};
+\draw[line,rounded corners=1.5pt] (5.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (5.5,-.45) {5};
+\draw[line,rounded corners=1.5pt] (6.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (6.5,-.45) {6};
+\draw[line,rounded corners=1.5pt] (7.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (7.5,-.45) {7};
+\fill[mint,rounded corners=1.5pt] (8.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (8.5,-.45) {8};
+\draw[line,rounded corners=1.5pt] (9.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (9.5,-.45) {9};
+\draw[line,rounded corners=1.5pt] (10.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (10.5,-.45) {10};
+\draw[line,rounded corners=1.5pt] (11.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (11.5,-.45) {11};
+\fill[mint,rounded corners=1.5pt] (12.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (12.5,-.45) {12};
+\draw[line,rounded corners=1.5pt] (13.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (13.5,-.45) {13};
+\draw[line,rounded corners=1.5pt] (14.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (14.5,-.45) {14};
+\draw[line,rounded corners=1.5pt] (15.08,0) rectangle ++(.84,.84);
+\node[text=muted,font=\tiny] at (15.5,-.45) {15};
+\end{tikzpicture}
+  \par{\scriptsize\color{muted}\texttt{x...x...x...x...}\enspace udarac na svaku četvrtinku}\par\bigskip
+  \raggedright
+  \kw{Ideja:} $k$ udaraca rasporediti što ravnomjernije. Za 3 udarca u 8 koraka idealna mjesta su $0,\ \tfrac83,\ \tfrac{16}3$, pa ih zaokružimo prema gore.
+  \begin{tm}
+    \kw{Definicija.} Za cijele brojeve $1\le k\le n$, \pojam{euklidski ritam} je skup koraka
+    \[ E(k,n)=\Bigl\{\Bigl\lceil \tfrac{i\,n}{k}\Bigr\rceil : i=0,1,\dots,k-1\Bigr\}. \]
+  \end{tm}
+\end{frame}
+
+\begin{frame}{Euklidski ritmovi na krugu}
+  \centering
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.32\textwidth}\centering
+\begin{tikzpicture}[scale=.95]
+\draw[line,thick] (0,0) circle (1.2);
+\fill[mint,fill opacity=.15] (0.000,1.200) -- (0.849,-0.849) -- (-1.200,-0.000) -- cycle;
+\draw[mint,thick] (0.000,1.200) -- (0.849,-0.849) -- (-1.200,-0.000) -- cycle;
+\fill[mint] (0.000,1.200) circle (3.4pt);
+\fill[pozadina] (0.849,0.849) circle (2.6pt); \draw[muted] (0.849,0.849) circle (2.6pt);
+\fill[pozadina] (1.200,0.000) circle (2.6pt); \draw[muted] (1.200,0.000) circle (2.6pt);
+\fill[mint] (0.849,-0.849) circle (3.4pt);
+\fill[pozadina] (0.000,-1.200) circle (2.6pt); \draw[muted] (0.000,-1.200) circle (2.6pt);
+\fill[pozadina] (-0.849,-0.849) circle (2.6pt); \draw[muted] (-0.849,-0.849) circle (2.6pt);
+\fill[mint] (-1.200,-0.000) circle (3.4pt);
+\fill[pozadina] (-0.849,0.849) circle (2.6pt); \draw[muted] (-0.849,0.849) circle (2.6pt);
+\node[font=\small\bfseries] at (0,-1.75) {$E(3,8)$};
+\node[font=\scriptsize\ttfamily,text=muted] at (0,-2.2) {x..x..x.};
+\node[font=\scriptsize,text=mint] at (0,-2.6) {tresillo};
+\end{tikzpicture}
+    \end{column}
+    \begin{column}{.32\textwidth}\centering
+\begin{tikzpicture}[scale=.95]
+\draw[line,thick] (0,0) circle (1.2);
+\fill[mint,fill opacity=.15] (0.000,1.200) -- (1.200,0.000) -- (0.000,-1.200) -- (-0.849,-0.849) -- (-0.849,0.849) -- cycle;
+\draw[mint,thick] (0.000,1.200) -- (1.200,0.000) -- (0.000,-1.200) -- (-0.849,-0.849) -- (-0.849,0.849) -- cycle;
+\fill[mint] (0.000,1.200) circle (3.4pt);
+\fill[pozadina] (0.849,0.849) circle (2.6pt); \draw[muted] (0.849,0.849) circle (2.6pt);
+\fill[mint] (1.200,0.000) circle (3.4pt);
+\fill[pozadina] (0.849,-0.849) circle (2.6pt); \draw[muted] (0.849,-0.849) circle (2.6pt);
+\fill[mint] (0.000,-1.200) circle (3.4pt);
+\fill[mint] (-0.849,-0.849) circle (3.4pt);
+\fill[pozadina] (-1.200,-0.000) circle (2.6pt); \draw[muted] (-1.200,-0.000) circle (2.6pt);
+\fill[mint] (-0.849,0.849) circle (3.4pt);
+\node[font=\small\bfseries] at (0,-1.75) {$E(5,8)$};
+\node[font=\scriptsize\ttfamily,text=muted] at (0,-2.2) {x.x.xx.x};
+\node[font=\scriptsize,text=mint] at (0,-2.6) {cinquillo};
+\end{tikzpicture}
+    \end{column}
+    \begin{column}{.32\textwidth}\centering
+\begin{tikzpicture}[scale=.95]
+\draw[line,thick] (0,0) circle (1.2);
+\fill[mint,fill opacity=.15] (0.000,1.200) -- (1.039,0.600) -- (1.039,-0.600) -- (0.000,-1.200) -- (-0.600,-1.039) -- (-1.200,-0.000) -- (-0.600,1.039) -- cycle;
+\draw[mint,thick] (0.000,1.200) -- (1.039,0.600) -- (1.039,-0.600) -- (0.000,-1.200) -- (-0.600,-1.039) -- (-1.200,-0.000) -- (-0.600,1.039) -- cycle;
+\fill[mint] (0.000,1.200) circle (3.4pt);
+\fill[pozadina] (0.600,1.039) circle (2.6pt); \draw[muted] (0.600,1.039) circle (2.6pt);
+\fill[mint] (1.039,0.600) circle (3.4pt);
+\fill[pozadina] (1.200,0.000) circle (2.6pt); \draw[muted] (1.200,0.000) circle (2.6pt);
+\fill[mint] (1.039,-0.600) circle (3.4pt);
+\fill[pozadina] (0.600,-1.039) circle (2.6pt); \draw[muted] (0.600,-1.039) circle (2.6pt);
+\fill[mint] (0.000,-1.200) circle (3.4pt);
+\fill[mint] (-0.600,-1.039) circle (3.4pt);
+\fill[pozadina] (-1.039,-0.600) circle (2.6pt); \draw[muted] (-1.039,-0.600) circle (2.6pt);
+\fill[mint] (-1.200,-0.000) circle (3.4pt);
+\fill[pozadina] (-1.039,0.600) circle (2.6pt); \draw[muted] (-1.039,0.600) circle (2.6pt);
+\fill[mint] (-0.600,1.039) circle (3.4pt);
+\node[font=\small\bfseries] at (0,-1.75) {$E(7,12)$};
+\node[font=\scriptsize\ttfamily,text=muted] at (0,-2.2) {x.x.x.xx.x.x};
+\node[font=\scriptsize,text=mint] at (0,-2.6) {ljestvica};
+\end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{.6em}
+  \raggedright\small
+  Što je mnogokut pravilniji, udarci su ravnomjernije raspoređeni. Ovako nastaje velik broj tradicionalnih ritmova iz cijelog svijeta \izvor{Toussaint, 2005.}.
+  \hfill\poslusaj{ritam}{Isprobaj svoj $E(k,n)$}
+\end{frame}
+
+\begin{frame}{Zašto „euklidski“? I kako to računa kod}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \small
+      Bjorklundov postupak za impulse u akceleratorima neutrona ima strukturu Euklidova algoritma \izvor{Toussaint, 2005.}:\par\medskip
+      \scriptsize
+      \begin{tabular}{@{}l l l@{}}
+        \toprule
+        & \color{muted}Bjorklund: grupe & \color{muted}Euklid: 5 i 3 \\\midrule
+        0 & \texttt{[x][x][x]·[.][.][.][.][.]} & \\
+        1 & \texttt{[x.][x.][x.]·[.][.]} & $5=1\cdot3+2$\\
+        2 & \texttt{[x..][x..]·[x.]} & $3=1\cdot2+1$\\
+        \color{mint}kraj & \color{mint}\texttt{x..x..x.} & ostatak 1\\\bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \begin{tm}
+        \kw{Lema 1} (je li korak udarac)\kw{.} Za $0\le j<n$ vrijedi
+        \[ j\in E(k,n)\iff (j\,k)\bmod n<k. \]
+      \end{tm}
+      \begin{dokaz}
+        \kw{Skica.} $j=\lceil \tfrac{in}{k}\rceil \iff in\le jk<in+k$, tj. u $(jk-k,\,jk]$ leži višekratnik od $n$, a to je točno $(jk)\bmod n<k$. \kraj
+      \end{dokaz}
+      \footnotesize Za $E(3,8)$: $3j\bmod 8=0,3,6,1,4,7,2,5$; manji od 3 su na mjestima \kw{0, 3, 6}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Teorem o ravnomjernosti}
+  \begin{tm}
+    \kw{Teorem} \izvor{posebni slučaj teorema 4.1 u Demaine i sur., 2009.}\kw{.} Neka je $1\le k\le n$. Svaki razmak između susjednih udaraca u $E(k,n)$ (i od zadnjeg do prvog udarca sljedećeg takta) iznosi $\lfloor\tfrac nk\rfloor$ ili $\lceil\tfrac nk\rceil$. Ako $k\nmid n$, većih razmaka ima točno $n\bmod k$.
+  \end{tm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.38\textwidth}
+      \begin{tm}
+        \kw{Lema 2.} Za realne $x,y$:
+        \[ \lceil x\rceil+\lceil y\rceil-1\le\lceil x+y\rceil \]
+        \[ \lceil x+y\rceil\le\lceil x\rceil+\lceil y\rceil. \]
+      \end{tm}
+      \small Tresillo $E(3,8)$: razmaci \kw{3, 3, 2}, a $8\bmod3=2$.
+    \end{column}
+    \begin{column}{.59\textwidth}
+      \begin{dokaz}
+        \kw{Skica dokaza.} Udarci su $a_i=\lceil\tfrac{in}k\rceil$, uz $a_k=n$; razmaci $d_i=a_{i+1}-a_i$.
+        \begin{itemize}
+          \item Lema 2 uz $x=\tfrac{in}{k}$, $y=\tfrac nk$: svaki $d_i$ je $\lceil\tfrac nk\rceil$ ili $\lceil\tfrac nk\rceil-1=\lfloor\tfrac nk\rfloor$.
+          \item Razmaci pokrivaju takt: $d_0+\dots+d_{k-1}=n$. Uz $L$ većih razmaka $k\lfloor\tfrac nk\rfloor+L=n$, pa je $L=n\bmod k$. \kraj
+        \end{itemize}
+      \end{dokaz}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Isto načelo daje i ljestvice}
+  \small
+  Teorem ne govori što su koraci. Uzmimo \kw{12 polutonova oktave}:\par\medskip
+  \centering
+  \begin{tikzpicture}[x=.95cm]
+    \foreach \j/\n in {0/C,1/C$\sharp$,2/D,3/D$\sharp$,4/E,5/F,6/F$\sharp$,7/G,8/G$\sharp$,9/A,10/A$\sharp$,11/H}{
+      \pgfmathtruncatemacro\r{mod(\j*7,12)}
+      \ifnum\r<7 \fill[mint,rounded corners=2pt] (\j+.05,0) rectangle ++(.9,.8); \node[text=pozadina,font=\small\bfseries] at (\j+.5,.4) {\n};
+      \else \draw[line,rounded corners=2pt] (\j+.05,0) rectangle ++(.9,.8); \node[text=muted,font=\small] at (\j+.5,.4) {\n}; \fi
+      \node[text=muted,font=\tiny] at (\j+.5,-.25) {\j};
+    }
+    \foreach \a/\b/\d in {0/2/2,2/4/2,4/6/2,6/7/1,7/9/2,9/11/2,11/12/1}{
+      \draw[amber,thick] (\a+.5,.9) to[bend left=40] node[above,font=\scriptsize\bfseries]{\d} (\b+.5,.9);}
+  \end{tikzpicture}\par
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{itemize}\small
+        \item $E(7,12)$ = C, D, E, F$\sharp$, G, A, H: \kw{G-dur}
+        \item razmaci 1 ili 2, a dvojki ima $12\bmod7=5$
+        \item $E(5,12)=\{0,3,5,8,10\}$: \kw{pentatonika}
+      \end{itemize}
+      \izvor{Clough i Douthett, 1991., prema Demaine i sur., 2009.}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{kartica}
+        \kw{Lanac + ritam}\par\smallskip
+        Melodija svira u ritmu $E(7,16)$, bubanj u $E(4,16)$, tempo 90.\par\smallskip
+        \poslusaj{ritam}{Poslušaj lanac s ritmom}
+      \end{kartica}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================
+\section{Napetost}
+\dio{Glazba koja se mijenja prema onome što se događa u igri.}
+
+\begin{frame}{Kako to rade igre?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \small
+      \kw{Vertikalno slojevanje} (engl. \emph{vertical layering}): ista skladba podijeljena je na slojeve, a igra ih uključuje prema napetosti \izvor{Phillips, 2021.}.\par\medskip
+      \kw{Prechtl:} Markovljev lanac u stvarnom vremenu, a \pojam{napetost} je broj iz $[0,1]$ izračunat iz udaljenosti do neprijatelja \izvor{Prechtl, 2016.}.
+      \begin{tm}
+        Svaka veličina mijenja se linearno:
+        \[ v(\tau)=(1-\tau)\,v_{\text{mirno}}+\tau\,v_{\text{napeto}} \]
+      \end{tm}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \begin{tikzpicture}[x=5.4cm,y=1cm,font=\scriptsize]
+        \foreach \y/\n/\c in {3/melodija iz pravila/mint,2/slučajnost melodije/mint,1/bubanj (glasnoća)/amber,0/tempo/amber}{
+          \node[anchor=south west,text=muted,inner sep=1pt] at (0,\y*.95+.42) {\n};
+        }
+        \fill[mint!80!pozadina,rounded corners=2pt] (0,2.85) rectangle (1,3.25);
+        \shade[left color=pozadina,right color=mint,rounded corners=2pt] (0,1.9) rectangle (1,2.3);
+        \shade[left color=pozadina,right color=amber,rounded corners=2pt] (0,.95) rectangle (1,1.35);
+        \shade[left color=amber!35!pozadina,right color=amber,rounded corners=2pt] (0,0) rectangle (1,.4);
+        \node[text=pozadina,font=\tiny\bfseries,anchor=west] at (.02,.2) {60};
+        \node[text=pozadina,font=\tiny\bfseries,anchor=east] at (.98,.2) {120 BPM};
+        \draw[line,-{Stealth}] (0,-.35) -- (1.02,-.35);
+        \node[below right,text=muted,inner xsep=0] at (0,-.4) {$\tau=0$: mirno};
+        \node[below left,text=muted,inner xsep=0] at (1,-.4) {$\tau=1$: napeto};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Napetost u našem generatoru}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \color{mint}mirno, $\tau=0$ & \color{amber}napeto, $\tau=1$\\\midrule
+        matrica & iz pravila $P_1$ & jednolika $P_2$\\
+        tempo & 60 & 120\\
+        glasnoća bubnja & 0 & 1\\
+        ritam melodije & isti & isti\\\bottomrule
+      \end{tabular}\par\smallskip
+      \small
+      \[ P(\tau)=(1-\tau)\,P_1+\tau\,P_2 \]
+      \kw{Tumačenje:} s vjerojatnošću $\tau$ ton biramo slučajno, a inače po pravilima.\par\medskip
+      \poslusaj{napetost}{Pomiči klizač napetosti}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \begin{tm}
+        \kw{Tvrdnja.} Za svaki $\tau\in[0,1]$ matrica $P(\tau)$ je stohastička.
+      \end{tm}
+      \begin{dokaz}
+        \kw{Dokaz.} Elementi su nenegativni jer su $1-\tau,\tau\ge0$. Zbroj $i$-tog retka je
+        \[ \sum_j p_{ij}(\tau)=(1-\tau)\cdot1+\tau\cdot1=1. \]
+        \kraj
+      \end{dokaz}
+      \izvor{Prechtl, 2016., 3.2.1, 3.3.1, 4.2.2 i tablica 4.1}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================
+\section{Implementacija}
+\dio{Kako od matrice i slučajnog broja dobiti zvuk u pregledniku.}
+
+\begin{frame}{Put jednog tona}
+  \vspace{.3em}
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \i/\n/\f/\o in {
+      1/Slučajni broj/LCG/{$u\in[0,1)$},
+      2/Redak matrice/pomijesajRetke/{kontekst, napetost},
+      3/Izbor tona/odaberiSljedeceStanje/inverzna transformacija,
+      4/Frekvencija/midiIzStupnja/stupanj $\to$ MIDI $\to$ Hz,
+      5/Kada svira/euklidskiRitam/udarac ili tišina,
+      6/Zvuk/zakaziTon/Web Audio API}{
+      \pgfmathsetmacro\x{(\i-1)*2.33}
+      \draw[line,fill=panel,rounded corners=4pt] (\x,0) rectangle ++(2.12,2.3);
+      \node[anchor=north west,text=mint,font=\fontsize{16}{16}\selectfont\bfseries] at (\x+.1,2.2) {\i};
+      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=2cm] at (\x+.1,1.5) {\n};
+      \node[anchor=north west,text=mint,font=\fontsize{5.5}{6}\selectfont\ttfamily,text width=2.05cm] at (\x+.1,.68) {\f};
+      \node[anchor=north west,text=muted,font=\tiny,text width=2cm] at (\x+.1,.4) {\o};
+      \ifnum\i<6 \draw[-{Stealth[length=4pt]},mint] (\x+2.13,1.15) -- (\x+2.32,1.15); \fi
+    }
+  \end{tikzpicture}
+  \vspace{1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}>{\ttfamily\color{mint}}l l@{}}
+        generator.js & matematika: lanci, matrice, ritam, napetost\\
+        melodije.js & šest pjesama kao nizovi stupnjeva\\
+        zvuk.js & pretvaranje tonova u zvuk i zakazivanje\\
+        script.js & gumbi, klizač i izbornik stranice
+      \end{tabular}
+    \end{column}
+    \begin{column}{.42\textwidth}
+      \begin{kartica}
+        \small Matematički dio ne ovisi o zvuku ni o stranici. Sav kod je na \href{https://github.com/saragrguric/Racunalno-generiranje-glazbe}{GitHubu}.
+      \end{kartica}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Zvuk: Web Audio API}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \begin{tikzpicture}[node distance=.45cm,
+          n/.style={draw=mint,fill=panel,rounded corners=4pt,minimum height=.8cm,font=\small\bfseries,text=ink,inner xsep=8pt}]
+        \node[n] (o) {oscilator};
+        \node[n,right=of o] (p) {pojačalo};
+        \node[n,right=of p] (z) {zvučnici};
+        \draw[-{Stealth},mint,thick] (o) -- (p); \draw[-{Stealth},mint,thick] (p) -- (z);
+      \end{tikzpicture}\par\medskip
+      \small
+      \begin{itemize}
+        \item \kw{ton melodije:} trokutasti val, glasnoća naraste u 20 ms pa se eksponencijalno utiša
+        \item \kw{bubanj:} sinusni val kojem frekvencija u 0,15 s padne sa 150 na 40 Hz, bez ikakve snimke
+      \end{itemize}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{kartica}
+        \kw{Točnost ritma}\par\smallskip\footnotesize
+        Tonovi se ne sviraju u trenutku izračuna, nego se unaprijed zakazuju: svakih \kw{50 ms} zakažu se tonovi iz sljedećih \kw{0,25 s}. \izvor{Wilson, 2013.}
+      \end{kartica}
+      \vspace{.2em}
+      \begin{kartica}
+        \kw{Ponovljivost}\par\smallskip\footnotesize
+        Linearni kongruentni generator $x_{k+1}=(a\,x_k+c)\bmod 2^{32}$: isto sjeme daje istu melodiju. \izvor{Numerical Recipes}
+      \end{kartica}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================
+\section{Zaključak}
+\dio{Što smo dobili, što nedostaje i odakle je sve.}
+
+\begin{frame}{Ograničenja i nadogradnje}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \kw{Ograničenja}\par\smallskip\small
+      \begin{itemize}
+        \item \kw{nema dugoročne strukture:} bez fraza, tema i završetka \izvor{Moorer, 1972., prema Fernández i Vico, 2013.}
+        \item \kw{malo podataka:} lanci višeg reda prepisuju pjesme
+        \item \kw{samo melodija:} jedan glas u C-duru, bez akorda
+        \item \kw{mnogo izbora je proizvoljno:} ručne vjerojatnosti, broj udaraca, parametri napetosti
+      \end{itemize}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \kw{Moguće nadogradnje}\par\smallskip\small
+      \begin{itemize}
+        \item stanja su akordi umjesto tonova, za harmoniju \izvor{Prechtl, 2016.}
+        \item ograničenja, npr. fraza završava na tonici
+        \item više melodija za učenje, pa lanci višeg reda bez prepisivanja
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Što smo napravili}
+  \vspace{.3em}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}>{\leavevmode\color{mint}\bfseries}p{3.1cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash\leavevmode\color{muted}}X@{}}
+    \toprule
+    \color{ink}\mdseries stupanj & što dodaje & \color{ink}matematika\\\midrule
+    slučajni tonovi & polazište: zvuči kao šum & očekivani skok $\tfrac{n^2-1}{3n}$\\
+    lanac iz pravila & sljedeći ton ovisi o trenutnom & stohastička matrica, inverzna transformacija, stacionarna razdioba\\
+    lanac iz melodija & vjerojatnosti iz pravih pjesama & procjena najveće vjerodostojnosti, izglađivanje\\
+    lanci višeg reda & pamćenje više tonova & rijetkost: $12^{r+1}$ vjerojatnosti\\
+    euklidski ritam & kada ton svira & teorem o ravnomjernosti\\
+    napetost & glazba prati igru & $P(\tau)$ ostaje stohastička\\\bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Literatura (1/2)}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{5pt}
+    \item Anderson, T. W. i Goodman, L. A. (1957.). Statistical inference about Markov chains. \emph{Annals of Mathematical Statistics}, 28(1), 89--110.
+    \item Demaine, E. D., Gomez-Martin, F., Meijer, H., Rappaport, D., Taslakian, P., Toussaint, G. T., Winograd, T. i Wood, D. R. (2009.). The distance geometry of music. \emph{Computational Geometry}, 42(5), 429--454.
+    \item Devroye, L. (1986.). \emph{Non-Uniform Random Variate Generation}. Springer, New York.
+    \item Donahue, C. (2026.). \emph{Principles of Computer Music} (mrežni udžbenik), Carnegie Mellon University, odjeljci 3.1, 14.0, 14.1 i 14.5.
+    \item Fernández, J. D. i Vico, F. (2013.). AI methods in algorithmic composition: A comprehensive survey. \emph{Journal of Artificial Intelligence Research}, 48, 513--582.
+    \item Herremans, D., Chuan, C.-H. i Chew, E. (2017.). A functional taxonomy of music generation systems. \emph{ACM Computing Surveys}, 50(5).
+    \item Jurafsky, D. i Martin, J. H. (2024.). \emph{Speech and Language Processing} (nacrt 3. izdanja), poglavlje 3: N-gram Language Models.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Literatura (2/2)}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{5pt}
+    \item Kosak, D. (2008.). The Beat Goes On: Dynamic Music in Spore. \emph{GameSpy}, 20. 2. 2008.
+    \item Levin, D. A. i Peres, Y. (2017.). \emph{Markov Chains and Mixing Times} (2. izdanje). American Mathematical Society.
+    \item Moffat, A. (ur.) (1911.). \emph{Our Old Nursery Rhymes}. Augener, London. Project Gutenberg, e-knjiga br. 61009.
+    \item Phillips, W. (2021.). Pure vertical layering for game music composers (From Spyder to Sackboy: GDC 2021). \emph{Game Developer}, 20. 10. 2021.
+    \item Prechtl, A. (2016.). \emph{Adaptive Music Generation for Computer Games} (doktorska disertacija). The Open University, Milton Keynes.
+    \item Toussaint, G. T. (2005.). The Euclidean algorithm generates traditional musical rhythms. U: \emph{Proceedings of BRIDGES: Mathematical Connections in Art, Music and Science}, Banff, 47--56.
+  \end{itemize}
+  \vfill
+  {\scriptsize\color{muted}Poveznice na sve izvore nalaze se na web-stranici, u poglavlju Literatura.}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[pozadina] (current page.south west) rectangle (current page.north east);
+    \node[anchor=west,text=ink,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=1.4cm,yshift=1.1cm]current page.west) {Hvala na pažnji!};
+    \node[anchor=west,text=mint,font=\fontsize{20}{24}\selectfont] at ([xshift=1.4cm,yshift=-.1cm]current page.west) {Pitanja?};
+    \node[anchor=west,font=\small] at ([xshift=1.4cm,yshift=-1.4cm]current page.west) {\href{\web}{\kratkiweb}};
+    \node[fill=ink,rounded corners=6pt,inner sep=8pt] at ([xshift=-3cm]current page.east) {\href{\web}{\color{pozadina}\qrcode[height=3.2cm]{\web}}};
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}
