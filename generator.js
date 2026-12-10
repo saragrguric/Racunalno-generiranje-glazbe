@@ -6,11 +6,10 @@ function frekvencijaIzMidi(n) {
 }
 
 // Preslikavanje rednog broja stupnja (jer su u lancu stanja stupnjevi) u MIDI broj, prima redni broj stupnja k, toniku (MIDI broj) i ljestvicu (niz intervala u polustepenima)
+// k mod 7 je ton unutar oktave, floor(k/7) je broj oktava iznad tonike
 function midiIzStupnja(k, tonika, ljestvica) {
     const m = ljestvica.length;
-    const indeks = ((k % m) + m) % m; // osigurava da je indeks unutar granica ljestvice, zbog negativnih k
-    const midiBroj = tonika + ljestvica[indeks] + 12 * Math.floor(k / m);
-    return midiBroj;
+    return tonika + ljestvica[k % m] + 12 * Math.floor(k / m);
 }
 
 // Generator slučajnih brojeva sa sjemenom (Linear Congruential Generator)
@@ -24,6 +23,11 @@ function LCG(sjeme) {
         stanje = (A * stanje + C) % M;
         return stanje / M;
     };
+}
+
+// Funkcija koja vraća novo sjeme za LCG: cijeli broj iz [0, M)
+function novoSjeme() {
+    return Math.floor(Math.random() * M);
 }
 
 // Funkcija koja odabire sljedeće stanje na temelju vjerojatnosti u retku matrice, gdje je u slučajni broj u [0,1), 
@@ -40,33 +44,44 @@ function odaberiSljedeceStanje(redakMatrice, u) {
     return redakMatrice.length - 1; // u slučaju da u >= zbroj svih elemenata   
 }
 
-// Funkcija koja generira niz indeksa stanja na temelju matrice prijelaza, početnog stanja (indeksa u ljestvici), duljine sekvence i sjemena za generator slučajnih brojeva
-// cijela melodija
-function generirajNiz(matricaPrijelaza, pocetno, duljina, sjeme) {
-    const g = LCG(sjeme);
-    let trenutno = pocetno;
-    const niz = [trenutno];
-    for (let i = 0; i < duljina - 1; i++) {
-        const u = g();
-        trenutno = odaberiSljedeceStanje(matricaPrijelaza[trenutno], u);
-        niz.push(trenutno);
-    }
-    return niz;
-}
-
-
-
 // Funkcija koja svaki redak matrice dijeli njegovim zbrojem, tako da retci zbrajaju 1 (postanu vjerojatnosti), 
 // baca grešku ako je zbroj retka 0 (ne može se normalizirati)
 function normalizirajRetke(matrica) {
     return matrica.map((redak, i) => {
         const zbroj = redak.reduce((a, b) => a + b, 0);
         if (!(zbroj > 0)) {
-            throw new Error(`Redak ${i} ima zbroj ${zbroj}: ne mogu ga normalizirati.`);
+            throw new Error(`Redak ${i} ima zbroj ${zbroj}, nije ga moguće normalizirati.`);
         }
         return redak.map(x => x / zbroj);
     });
 }
+
+// -------------------------- Jednolika matrica -------------------------
+// Funkcija koja vraća jednoliku matricu: svaki ton jednako je vjerojatan, neovisno o trenutnom (slučajni tonovi)
+function jednolikaMatrica(brojStanja) {
+    return Array.from({ length: brojStanja }, () => new Array(brojStanja).fill(1 / brojStanja));
+}
+
+// -------------------------- Matrica iz glazbenih pravila -------------------------
+
+// Ručno zadana matrica prijelaza iz Donahue (2026.), Principles of Computer Music, odjeljak 14.1.
+// Stanja su bijele tipke od C4 do G5 (stupnjevi od 0 do 11 C-dura). Redak je trenutni ton, stupac sljedeći.
+// Pravila: melodija najčešće ide na susjedni ton, ponekad skoči malo dalje, a H teži prema C (posljednji ton prema tonici).
+const DONAHUEOVA_MATRICA = [
+//    C4   D4   E4   F4   G4   A4   H4   C5   D5   E5   F5   G5
+    [0.0, 0.4, 0.3, 0.0, 0.2, 0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.0],  // C4
+    [0.4, 0.0, 0.4, 0.1, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],  // D4
+    [0.2, 0.3, 0.0, 0.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],  // E4
+    [0.0, 0.1, 0.5, 0.0, 0.3, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],  // F4
+    [0.0, 0.0, 0.2, 0.2, 0.1, 0.3, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0],  // G4
+    [0.0, 0.0, 0.0, 0.1, 0.4, 0.0, 0.3, 0.2, 0.0, 0.0, 0.0, 0.0],  // A4
+    [0.0, 0.0, 0.0, 0.0, 0.1, 0.2, 0.0, 0.7, 0.0, 0.0, 0.0, 0.0],  // H4
+    [0.0, 0.0, 0.0, 0.0, 0.2, 0.0, 0.3, 0.1, 0.3, 0.1, 0.0, 0.0],  // C5
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.4, 0.0, 0.4, 0.1, 0.0],  // D5
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.3, 0.0, 0.3, 0.2],  // E5
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.6, 0.0, 0.2],  // F5
+    [0.0, 0.0, 0.0, 0.0, 0.2, 0.0, 0.0, 0.2, 0.0, 0.3, 0.3, 0.0],  // G5
+];
 
 
 // -------------------------- Funkcije za stvaranje matrice iz skupa stvarnih melodija -------------------------
@@ -79,7 +94,6 @@ function prebrojiPrijelaze(niz, brojStanja) {
             throw new Error(`Neispravno stanje ${stanje} na mjestu ${mjesto}: očekujem cijeli broj od 0 do ${brojStanja - 1}.`);
         }
     });
-
     const matrica = Array.from({ length: brojStanja }, () => new Array(brojStanja).fill(0));
     for (let i = 0; i < niz.length - 1; i++) {
         matrica[niz[i]][niz[i + 1]]++;
@@ -87,7 +101,7 @@ function prebrojiPrijelaze(niz, brojStanja) {
     return matrica;
 }
 
-// Funkcija koja svakom elementu matrice dodaje alfa (Laplaceovo izglađivanje), tako da nijedan prijelaz ne dobije vjerojatnost 0
+// Funkcija koja svakom elementu matrice dodaje alfa (aditivno izglađivanje; za alfa = 1 to je Laplaceovo), tako da nijedan prijelaz ne dobije vjerojatnost 0
 function izgladiMatricu(matrica, alfa) {
     return matrica.map(redak => redak.map(x => x + alfa));
 }
@@ -104,7 +118,7 @@ function matricaIzMelodija(melodije, brojStanja, alfa) {
         throw new Error("Treba barem jedna melodija.");
     }
     if (!(alfa >= 0)) {
-        throw new Error(`Alfa mora biti nenegativan broj, a dobio sam ${alfa}.`);
+        throw new Error(`Alfa mora biti nenegativan broj, a dobiveno je ${alfa}.`);
     }
     const brojevi = melodije
         .map(melodija => prebrojiPrijelaze(melodija, brojStanja))
@@ -113,49 +127,78 @@ function matricaIzMelodija(melodije, brojStanja, alfa) {
 }
 
 
-// -------------------------- Funkcije za stvaranje matrice iz glazbene teorije -------------------------
+// -------------------------- Lanci višeg reda -------------------------
+// Red lanca je broj prethodnih tonova o kojima ovisi sljedeći ton: red 1 je obični Markovljev lanac,
+// red 2 gleda zadnja dva tona, red 3 zadnja tri. Stanje lanca je tada niz od `red` tonova (kontekst).
+// Kontekst zapisujemo kao tekst "7,7,11", a za svaki kontekst pamtimo koliko se puta nakon njega pojavio koji ton.
 
-// Težine blizine: na udaljenosti d stupnjeva od trenutnog tona težina je TEZINE_BLIZINE[d], veće udaljenosti imaju težinu 0, najveću ima jedan korak od trenutnog tona
-const TEZINE_BLIZINE = [1, 4, 2, 1, 0.3];
-
-// Krumhansl i Kessler (1982.): ocjene koliko pojedini stupnjevi dura "pristaju" uz toniku (1. do 7. stupanj), ocjene slušatelja
-const PRIVLACNOST_DURA = [6.35, 3.48, 4.38, 4.09, 5.19, 3.66, 2.88];
-
-// Ocjene privlačnosti dižemo na ovu potenciju da tonika jače dominira
-const EKSPONENT_PRIVLACNOSTI = 2;
-
-// Koliko puta je vjerojatnije da vodeći ton (zadnji stupanj ljestvice) razriješimo na sljedeću toniku
-const FAKTOR_RAZRJESENJA = 3;
-
-// Funkcija koja vraća težinu prijelaza iz stupnja i u stupanj j (težina još nije vjerojatnost), privlacnost je niz ocjena po stupnjevima ljestvice
-function tezinaPrijelaza(i, j, privlacnost) {
-    const m = privlacnost.length;
-    const udaljenost = Math.abs(i - j);
-    const blizina = TEZINE_BLIZINE[udaljenost] ?? 0;
-    const cilj = privlacnost[j % m] ** EKSPONENT_PRIVLACNOSTI;
-    const razrjesenje = (i % m === m - 1 && j === i + 1) ? FAKTOR_RAZRJESENJA : 1;
-    return blizina * cilj * razrjesenje;
-}
-
-// Funkcija koja gradi matricu prijelaza po glazbenim pravilima (blizina, privlačnost tonova, razrješenje vodećeg tona) za brojStanja uzastopnih stupnjeva ljestvice
-function matricaIzPravila(brojStanja, privlacnost = PRIVLACNOST_DURA) {
-    if (!Number.isInteger(brojStanja) || brojStanja < 1) {
-        throw new Error(`Broj stanja mora biti prirodan broj, a dobio sam ${brojStanja}.`);
+// Funkcija koja za zadani red prebroji, za svaki kontekst od `red` uzastopnih stanja,
+// koliko se puta nakon njega pojavilo svako stanje. Vraća Map: kontekst -> niz brojeva duljine brojStanja
+function prebrojiKontekste(melodije, red, brojStanja) {
+    const brojevi = new Map();
+    for (const melodija of melodije) {
+        for (let i = red; i < melodija.length; i++) {
+            const kontekst = melodija.slice(i - red, i).join(',');
+            if (!brojevi.has(kontekst)) {
+                brojevi.set(kontekst, new Array(brojStanja).fill(0));
+            }
+            brojevi.get(kontekst)[melodija[i]]++;
+        }
     }
-    const tezine = Array.from({ length: brojStanja }, (_, i) =>
-        Array.from({ length: brojStanja }, (_, j) => tezinaPrijelaza(i, j, privlacnost))
-    );
-    return normalizirajRetke(tezine);
+    return brojevi;
 }
 
-// Funkcija koja vraća novo sjeme za LCG: cijeli broj iz [0, M)]
-function novoSjeme() {
-    return Math.floor(Math.random() * M);
-    // return Date.now() % M; // alternativno, koristi trenutno vrijeme u milisekundama (standardna praksa)
+// Funkcija koja iz melodija gradi model za sve redove od 2 do najveciRed
+// (red 1 je obična izglađena matrica iz matricaIzMelodija, ona služi kao zadnja rezerva)
+function modelIzMelodija(melodije, brojStanja, najveciRed, alfa) {
+    const tablice = [];
+    for (let red = 2; red <= najveciRed; red++) {
+        tablice[red] = prebrojiKontekste(melodije, red, brojStanja);
+    }
+    return { tablice, matrica1: matricaIzMelodija(melodije, brojStanja, alfa) };
+}
+
+// Funkcija koja bira sljedeći ton za zadanu povijest (niz dosad odsviranih stanja) i red.
+// Ako se kontekst od `red` tonova u melodijama nikad nije pojavio, povlačimo se na kraći kontekst (red - 1, ...),
+// a na kraju na obični lanac reda 1. Tako generiranje nikad ne zapne.
+function sljedeceStanjeReda(model, povijest, red, u) {
+    for (let r = Math.min(red, povijest.length); r >= 2; r--) {
+        const kontekst = povijest.slice(povijest.length - r).join(',');
+        const brojevi = model.tablice[r].get(kontekst);
+        if (brojevi) {
+            const zbroj = brojevi.reduce((a, b) => a + b, 0);
+            return odaberiSljedeceStanje(brojevi.map(x => x / zbroj), u);
+        }
+    }
+    return odaberiSljedeceStanje(model.matrica1[povijest[povijest.length - 1]], u);
+}
+
+// -------------------------- Euklidski ritmovi -------------------------
+// Funkcija koja vraća euklidski ritam E(k, n): niz od n nula i jedinica s k jedinica raspoređenih što ravnomjernije.
+// Na mjestu j je udarac (1) ako i samo ako je (j * k) mod n < k; to je isti skup kao {⌈i·n/k⌉ : i = 0, ..., k-1} (lema 1 na stranici).
+function euklidskiRitam(k, n) {
+    if (!Number.isInteger(n) || n < 1) {
+        throw new Error(`Broj koraka n mora biti prirodan broj, a ovdje je ${n}.`);
+    }
+    if (!Number.isInteger(k) || k < 0 || k > n) {
+        throw new Error(`Broj udaraca k mora biti cijeli broj od 0 do ${n}, a ovdje je ${k}.`);
+    }
+    const ritam = [];
+    for (let j = 0; j < n; j++) {
+        ritam.push((j * k) % n < k ? 1 : 0);
+    }
+    return ritam;
+}
+
+// -------------------------- Napetost --------------------------
+// Funkcija koja miješa dva retka matrica prijelaza: redak matrice P(tau) = (1 - tau) P1 + tau P2.
+// Za tau = 0 vraća redak1, za tau = 1 redak2; zbroj ostaje 1 jer su oba retka vjerojatnosti.
+function pomijesajRetke(redak1, redak2, tau) {
+    return redak1.map((p, j) => (1 - tau) * p + tau * redak2[j]);
 }
 
 
 //--------------------------- Izvoz funkcija za korištenje u drugim modulima -------------------------
 if (typeof module !== 'undefined') {
-    module.exports = { frekvencijaIzMidi, midiIzStupnja, LCG, odaberiSljedeceStanje, normalizirajRetke, generirajNiz, tezinaPrijelaza, matricaIzPravila, prebrojiPrijelaze, izgladiMatricu, zbrojiMatrice, matricaIzMelodija };
+    module.exports = { frekvencijaIzMidi, midiIzStupnja, LCG, novoSjeme, odaberiSljedeceStanje, normalizirajRetke, jednolikaMatrica, DONAHUEOVA_MATRICA, prebrojiPrijelaze, izgladiMatricu, zbrojiMatrice, matricaIzMelodija, pomijesajRetke, prebrojiKontekste, modelIzMelodija, sljedeceStanjeReda, euklidskiRitam };
 }
