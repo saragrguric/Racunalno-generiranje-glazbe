@@ -1,0 +1,100 @@
+/* ---------- boje i fontovi (iz prve stranice) ---------- */
+:root {
+  --bg: #0B1218;      /* pozadina stranice */
+  --side: #0E171F;    /* pozadina bočnog izbornika */
+  --line: #223344;    /* crte */
+  --ink: #E7EEF3;     /* tekst */
+  --muted: #8FA2B1;   /* sivi tekst */
+  --mint: #66E3C4;    /* naglasak */
+  --mint-soft: rgba(102,227,196,.10);
+  --display: "Bricolage Grotesque", system-ui, sans-serif;  /* naslovi */
+  --text: "Instrument Sans", system-ui, sans-serif;         /* tekst */
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; /* sitne oznake */
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17.5px/1.7 var(--text); }
+a { color: var(--mint); }
+
+/* ---------- raspored: izbornik lijevo, sadržaj desno ---------- */
+.okvir { display: grid; grid-template-columns: 18rem minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------- bočni izbornik ---------- */
+.bok { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column;
+       background: var(--side); border-right: 1px solid var(--line); padding: 1.7rem 1.3rem 1.3rem; }
+
+.znak { display: flex; align-items: center; gap: .75rem; margin-bottom: 2rem; color: var(--ink); text-decoration: none; }
+.znak svg { flex: none; width: 2.4rem; height: 2.4rem; }
+.znak b { font: 700 1.02rem/1.15 var(--display); letter-spacing: -.01em; }
+.znak small { display: block; font: 400 .72rem var(--mono); color: var(--muted); margin-top: .2rem; }
+
+.bok nav { flex: 1; overflow: auto; }
+.bok ol { list-style: none; margin: 0; padding: 0 0 0 .55rem; border-left: 1px solid var(--line); }
+.bok li { position: relative; }
+.bok li a { display: block; padding: .38rem .8rem .38rem 1rem; color: var(--muted); text-decoration: none;
+            font-size: .93rem; line-height: 1.35; border-radius: 0 6px 6px 0; transition: color .15s, background .15s; }
+.bok li a:hover { color: var(--ink); }
+
+/* točkica ispred svake stavke */
+.bok li a::before { content: ""; position: absolute; left: -4.5px; top: .85rem; width: 8px; height: 8px; border-radius: 50%;
+                    background: var(--side); border: 1.5px solid var(--line); transition: background .15s, border-color .15s; }
+
+/* aktivna stavka (označava je script.js) */
+.bok li a[aria-current="true"] { color: var(--ink); background: linear-gradient(90deg, var(--mint-soft), transparent); font-weight: 600; }
+.bok li a[aria-current="true"]::before { background: var(--mint); border-color: var(--mint); box-shadow: 0 0 0 4px var(--mint-soft); }
+
+.podnozje { font: 400 .72rem/1.6 var(--mono); color: var(--muted); padding-top: 1rem; border-top: 1px solid var(--line); margin-top: 1rem; }
+
+/* ---------- sadržaj ---------- */
+main { min-width: 0; max-width: 50rem; padding: 0 clamp(1.25rem, 5vw, 4.5rem) 7rem; }
+.hero { padding: clamp(3rem, 9vw, 6.5rem) 0 3rem; margin-bottom: 1rem; }
+h1 { font: 800 clamp(2.4rem, 6vw, 4.1rem)/1.02 var(--display); letter-spacing: -.035em; margin: 0 0 1rem; max-width: 12ch; text-wrap: balance; }
+.podnaslov { font-size: 1.25rem; line-height: 1.5; color: var(--muted); margin: 0; max-width: 33rem; }
+.materijali { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.8rem 0 0; }
+.materijali a { font: 500 .85rem var(--mono); color: var(--mint); text-decoration: none; padding: .45rem 1rem;
+                border: 1px solid var(--line); border-radius: 99px; transition: background .15s, border-color .15s; }
+.materijali a:hover { background: var(--mint-soft); border-color: var(--mint); }
+h2 { font: 700 clamp(1.6rem, 3vw, 2.05rem)/1.12 var(--display); letter-spacing: -.025em; margin: 0 0 1.1rem; }
+section { margin-top: 3.6rem; scroll-margin-top: 1.5rem; }
+
+footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font: 400 .8rem var(--mono); color: var(--muted); }
+
+/* ---------- uski zasloni: izbornik postaje traka pri vrhu ---------- */
+@media (max-width: 56rem) {
+  .okvir { display: block; }
+  .bok { position: sticky; top: 0; z-index: 40; height: auto; flex-direction: row; align-items: center; gap: 1rem;
+         padding: .6rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .znak { margin: 0; }
+  .znak small, .podnozje { display: none; }
+  .bok nav { margin: 0; overflow-x: auto; }
+  .bok ol { display: flex; border-left: 0; padding: 0; gap: .2rem; white-space: nowrap; }
+  .bok li a { padding: .35rem .7rem; border-radius: 99px; }
+  .bok li a::before { display: none; }
+  .bok li a[aria-current="true"] { background: var(--mint-soft); color: var(--mint); }
+  section { scroll-margin-top: 5rem; }
+}
+
+/* ---------- tablice ---------- */
+table { border-collapse: collapse; margin: 1.2rem 0; font-size: .92rem; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: .45rem .8rem; text-align: right; }
+th { background: var(--mint-soft); font-weight: 600; text-align: center; }
+
+/* ---------- slike i dijagrami u tekstu ---------- */
+figure.slika { margin: 1.6rem 0; }
+figure.slika svg { display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto; }
+figure.slika figcaption { margin-top: .6rem; text-align: center; color: var(--muted); font-size: .9rem; }
+
+/* ---------- gumbi i kontrole za slušanje ---------- */
+button { font: 500 .9rem var(--text); color: var(--ink); background: var(--mint-soft); border: 1px solid var(--mint);
+         border-radius: 99px; padding: .4rem 1rem; cursor: pointer; }
+button:hover { background: rgba(102,227,196,.2); }
+.kontrola label { margin-right: .8rem; }
+.kontrola input[type="number"] { width: 4rem; }
+.kontrola input, .kontrola select { font: .9rem var(--mono); color: var(--ink); background: var(--side);
+         border: 1px solid var(--line); border-radius: 6px; padding: .25rem .4rem; }
+.kontrola input[type="range"] { width: 12rem; vertical-align: middle; padding: 0; accent-color: var(--mint); }
+.kontrola .izbor-ritma { font-size: .8rem; padding: .25rem .7rem; margin-right: .3rem; }
+#ritam-ispis { font-size: 1.1rem; letter-spacing: .15em; margin-right: .8rem; }
+#ritam-ispis.greska { letter-spacing: normal; font-size: .9rem; color: var(--muted); }

@@ -395,6 +395,19 @@
           <p>
             <strong>Zaključak.</strong> S porastom reda lanac sve više prepričava pjesme iz kojih je učio umjesto da stvara nove. To su primijetili već Brooks i suradnici, koji su na 37 melodija isprobali redove od 1 do 8: niski redovi su lutali, a visoki su gotovo reproducirali originale (Brooks i sur., 1957., prema <a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). I danas se kao dobar izbor navode mali redovi (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>).
           </p>
+          <p class="kontrola">
+            <label>Red lanca:
+              <select id="izbor-reda">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+            <button id="gumb-visi-red" type="button">▶ Poslušaj lanac višeg reda</button>
+          </p>
+          <p>
+            Lanac uči iz istih šest pjesama. Usporedite red 1 i red 3: kod reda 3 lanac gotovo doslovno ponavlja odlomke pjesama.
+          </p>
           <p>
             <strong>Što nedostaje.</strong> Ni viši red ne rješava ono što se najviše čuje: svi tonovi traju jednako dugo. Melodiji treba ritam.
           </p>
@@ -464,6 +477,17 @@
 </svg>
             <figcaption>Euklidski ritmovi na krugu, kao kod Toussainta (2005.): koraci takta su točke na krugu, udarci su istaknuti i spojeni mnogokutom. Što je mnogokut pravilniji, to su udarci ravnomjernije raspoređeni.</figcaption>
           </figure>
+          <div class="kontrola">
+            <p><strong>Isprobajte.</strong> Upišite broj udaraca $k$ i broj koraka $n$ ili odaberite ritam sa slike.</p>
+            <p>
+              <label>$k$ = <input id="ritam-k" type="number" min="0" max="32" value="3"></label>
+              <label>$n$ = <input id="ritam-n" type="number" min="1" max="32" value="8"></label>
+              <button type="button" class="izbor-ritma" data-k="3" data-n="8">tresillo</button>
+              <button type="button" class="izbor-ritma" data-k="5" data-n="8">cinquillo</button>
+              <button type="button" class="izbor-ritma" data-k="7" data-n="12">E(7,12)</button>
+            </p>
+            <p><code id="ritam-ispis">x..x..x.</code> <button id="gumb-isprobaj-ritam" type="button">▶ Poslušaj ritam</button></p>
+          </div>
           <p>
             <strong>Odakle ime.</strong> Isti raspored daje postupak kojim je Bjorklund ravnomjerno raspoređivao impulse u akceleratorima neutrona. Taj postupak ima strukturu Euklidova algoritma za najveću zajedničku mjeru, pa je Toussaint takve ritmove nazvao euklidskima (<a href="#lit-toussaint">Toussaint, 2005.</a>). Mi taj postupak ne trebamo, jer formula sa zaokruživanjem daje isti ritam, do na pomak početka.
           </p>
@@ -524,6 +548,12 @@
             Durska ljestvica i pentatonika su, dakle, „najravnomjernije“ moguće raspoređeni tonovi u oktavi. U teoriji glazbe takvi skupovi zovu se <dfn>maksimalno ravnomjerni skupovi</dfn> (Clough i Douthett, 1991., prema <a href="#lit-demaine">Demaine i sur., 2009.</a>). Demaine i suradnici pokazali su da su euklidski ritmovi upravo takvi skupovi (<a href="#lit-demaine">Demaine i sur., 2009.</a>). Isto načelo ravnomjernosti tako stvara i ritmove i ljestvice.
           </p>
           <p>
+            Spojimo sada lanac i ritam. Melodija iz lanca s Donahueovom matricom svira u ritmu $E(7,16)$, a bubanj u ritmu $E(4,16)$, u tempu od 90 udaraca u minuti:
+          </p>
+          <p class="kontrola">
+            <button id="gumb-ritam" type="button">▶ Poslušaj lanac s euklidskim ritmom</button>
+          </p>
+          <p>
             <strong>Što nedostaje.</strong> Za zadane $k$ i $n$ ritam je uvijek isti, pa ga formula ne „sklada“, nego samo ravnomjerno raspoređuje udarce. Računalo tek treba odlučiti <em>koliko</em> udaraca svirati. U glazbi za igre to ovisi o tome što se događa na ekranu: mirna scena ima malo udaraca, a napeta puno. To je sljedeći stupanj, napetost.
           </p>
     </section>
@@ -570,7 +600,15 @@
           <p>
             <strong>Ostali parametri.</strong> Tempo je $T(\tau)=60+60\,\tau$ udaraca u minuti. Jedan udarac je četvrtinka, a korak euklidskog ritma šesnaestinka, pa jedan korak traje $\tfrac{60}{4\,T(\tau)}$ sekundi. Glasnoća bubnja je $\tau$.
           </p>
-          <!-- ovdje dolaze klizač "Napetost" i gumb za slušanje kad napišemo kod -->
+          <p class="kontrola">
+            <label>Napetost $\tau$ = <output id="vrijednost-napetosti">0,50</output>
+              <input id="klizac-napetosti" type="range" min="0" max="1" step="0.05" value="0.5">
+            </label>
+            <button id="gumb-napetost" type="button">▶ Poslušaj</button>
+          </p>
+          <p>
+            Pomičite klizač dok glazba svira: tempo, bubanj i „slučajnost“ melodije mijenjaju se odmah.
+          </p>
     </section>
     <section id="implementacija"><h2>Implementacija</h2>
       <p>
@@ -617,7 +655,7 @@
       </ul>
       <h3>Umjetna inteligencija</h3>
       <p>
-        U pripremi ovoga rada korišten je alat umjetne inteligencije Claude (Anthropic, Claude Code). Pomogao je u odabiru i razradi teme, pronalasku i čitanju literature te kao tehnička pomoć. Napravio je kostur web stranice i pregledao tekst. S obzirom na kompleksnost i količinu koda, pomogao je napisati i određene dijelove koda koji dovode do konačnog zvuka, na primjer dio s Web Audio API-jem, izvoz zvuka i gumbe za generiranje zvuka. U implementaciji samih matematičkih funkcija nije pomogao već ih je samo pregledao. Alat je korišten i za objašnjavanje određene sintakse u JavaScriptu te za završni pregled implementacije i teksta. Melodije za učenje matrica bilo je potrebno pretvoriti iz notnog zapisa u nizove brojeva i to je napravio alat umjetne inteligencije jer nije ključan dio seminara, nego samo potrebni podaci.
+        U pripremi ovoga rada korišten je alat umjetne inteligencije Claude (Anthropic, Claude Code). Pomogao je u odabiru i razradi teme, pronalasku i čitanju literature te kao tehnička pomoć. Napravio je kostur web stranice i pregledao tekst. S obzirom na kompleksnost i količinu koda, pomogao je napisati i određene dijelove koda koji dovode do konačnog zvuka, na primjer dio s Web Audio API-jem koji proizvodi zvuk i gumbe za generiranje zvuka. U implementaciji samih matematičkih funkcija nije pomogao već ih je samo pregledao. Alat je korišten i za objašnjavanje određene sintakse u JavaScriptu te za završni pregled implementacije i teksta. Melodije za učenje matrica bilo je potrebno pretvoriti iz notnog zapisa u nizove brojeva i to je napravio alat umjetne inteligencije jer nije ključan dio seminara, nego samo potrebni podaci.
       </p>
     </section>
     <section id="literatura"><h2>Literatura</h2>
