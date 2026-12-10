@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Računalno generiranje glazbe</title>
+  <!-- fontovi s Google Fonts (treba internet) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!--za prikaz formula-->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '$', right: '$', display: false}]});"></script>
+</head>
+<body>
+
+<div class="okvir">
+
+  <!-- ========== BOČNI IZBORNIK ========== -->
+  <aside class="bok">
+
+    <!-- logo + naslov -->
+    <a class="znak" href="#vrh">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#131F2A" stroke="#223344"/>
+        <!-- nota: glavica, štapić i repić -->
+        <ellipse cx="16" cy="27" rx="5.5" ry="4.2" fill="#66E3C4" transform="rotate(-20 16 27)"/>
+        <path d="M21 25.5V9.5c3 .5 6 2.5 7 6" fill="none" stroke="#66E3C4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Računalno generiranje glazbe</b><small>Seminar · 11. 12. 2026.</small></span>
+    </a>
+
+    <!-- popis odjeljaka -->
+    <nav aria-label="Sadržaj">
+      <ol>
+        <li><a href="#uvod">Uvod</a></li>
+        <li><a href="#brojevi">Glazba kao brojevi</a></li>
+        <li><a href="#matematika">Od slučajnih tonova do lanca</a></li>
+        <li><a href="#ritam">Ritam: euklidski ritmovi</a></li>
+        <li><a href="#napetost">Napetost</a></li>
+        <li><a href="#implementacija">Implementacija</a></li>
+        <li><a href="#zadaci">Zadaci za slušatelje</a></li>
+        <li><a href="#ogranicenja">Ograničenja i nadogradnje</a></li>
+        <li><a href="#ai">Alati i tehnologije</a></li>
+        <li><a href="#literatura">Literatura</a></li>
+      </ol>
+    </nav>
+
+    <!-- podnožje izbornika -->
+    <div class="podnozje">Sara Grgurić<br>PMF-MO, Računarstvo i matematika</div>
+  </aside>
+
+  <!-- ========== SADRŽAJ ========== -->
+  <main id="vrh">
+    <header class="hero">
+      <h1>Računalno generiranje glazbe</h1>
+      <p class="podnaslov">Kako iz brojeva, vjerojatnosti i matrica nastaje melodija</p>
+
+      <!-- materijali: zamijeni adrese kad budu gotove -->
+      <p class="materijali">
+        <a href="slajdovi/prezentacija.pdf">Prezentacija</a>
+        <a href="https://github.com/saragrguric/Racunalno-generiranje-glazbe.git">Kôd na GitHubu</a>
+      </p>
+    </header>
+
+    <section id="uvod">
+      <h2>Uvod</h2>
+
+      <h3>Gdje je potrebna glazba koja nije unaprijed skladana ili koja se ne smije ponavljati?</h3>
+        <p>Većina glazbe koju čujemo snimljena je jednom i svaki put zvuči isto. U nekim situacijama to brzo dosadi, pa se javlja potreba za glazbom koja nije prethodno viđena, koja prati ono što se događa ili traje neograničeno. Igrač u videoigri može satima lutati svijetom, a pozadinska glazba ne smije mu dosaditi. Snimljena glazba prije ili kasnije počne se ponavljati (<a href="#lit-kosak">Kosak, 2008.</a>). Uz to bi glazba trebala pratiti i zbivanja u igri, smiriti se dok igrač istražuje, a ubrzati kad se približi opasnost (<a href="#lit-prechtl">Prechtl, 2016.</a>, poglavlje 1). Slično vrijedi i za ambijentalnu glazbu te glazbu za opuštanje ili koncentraciju koja traje satima. Umjesto da se snimi i pohrani nekoliko sati glazbe, algoritam je može svirati sam, onoliko dugo koliko je potrebno.</p>
+        <p>Skladanje glazbe koje je djelomično ili potpuno automatizirano formalnim, računalnim postupcima zove se <dfn>algoritamska kompozicija</dfn> (<a href="#lit-fv">Fernández i Vico, 2013.</a>). Kada algoritam svira uživo i glazba se neprestano mijenja, govori se o <dfn>generativnoj glazbi</dfn>. Glazba koja se pritom prilagođava igraču ili okolini naziva se <dfn>adaptivnom</dfn> ili <dfn>proceduralnom</dfn>. Granice među tim pojmovima nisu oštre, a u ovom seminaru susrest ćemo sve tri.</p>
+
+      <h3>Povijest</h3>
+        <p>Ideja da glazbu ne slaže skladatelj nego slučajno starija je od računala. U 18. stoljeću bile su popularne <em>glazbene igre s kockicama</em> (njem. <em>Musikalisches Würfelspiel</em>). Skladatelj unaprijed napiše mnogo kratkih taktova koji se mogu nizati jedan za drugim, a igrač bacanjem kockica bira koji će takt zasvirati na kojem mjestu. Tako je i netko tko ne zna skladati mogao složiti svoj menuet ili valcer. Prva takva igra pripisuje se Kirnbergeru (1757.). Najpoznatiju je objavio izdavač pod Mozartovim imenom nakon njegove smrti, iako nije sigurno da ju je on napisao (<a href="#lit-herremans">Herremans i sur., 2017.</a>). Kockice pritom ne biraju sve taktove jednako često jer je zbroj dviju kockica najčešće 7, pa se neki taktovi čuju mnogo češće od drugih.</p>
+        <p>Godine 1956. i 1957. Lejaren Hiller i Leonard Isaacson sa Sveučilišta Illinois skladali su na računalu ILLIAC gudački kvartet <a href="https://www.youtube.com/watch?v=n0njBFLQSk8" target="_blank" rel="noopener"><em>Illiac Suite</em></a>, služeći se pravilima i Markovljevim lancima (<a href="#lit-fv">Fernández i Vico, 2013.</a>). U isto vrijeme Pinkerton je opisao jednostavan stroj koji nove melodije slaže prema vjerojatnostima izmjerenima na dječjim pjesmicama (<a href="#lit-fv">Fernández i Vico, 2013.</a>), a to je upravo ideja koju razvijamo u ovom seminaru. Danas se pod računalnim generiranjem glazbe najčešće misli na velike neuronske mreže koje stvaraju cijele pjesme.</p>
+        <p>Računalno generirana glazba koristi se i izvan videoigara, na primjer u alatima koji skladateljima daju sirov materijal ili ideje, u improvizaciji u kojoj računalo u stvarnom vremenu odgovara glazbeniku, u umjetničkim instalacijama te u harmonizaciji i pratnji.</p>
+
+      <h3>Kako računalo može skladati?</h3>
+        <p>Ovaj seminar ide drugim putem od neuronskih mreža. Zanima nas matematika iza generiranja, odnosno kako računalo, koje ne zna što je melodija, može birati tonove tako da zvuče povezano i smisleno.</p>
+        <p>U praksi postoje barem dva pristupa. U prvom glazbenici skladaju niz isječaka, a računalo ih u stvarnom vremenu spaja i slaže, svaki put drugačije. U drugom računalo ne dobiva gotove isječke, nego vjerojatnosti, odnosno koji tonovi dobro slijede jedni iza drugih i koliko često. Igra <em>Spore</em> poznat je primjer igre u kojoj se glazba stvara tijekom igranja i prilagođava onome što igrač radi. U članku o toj igri <a href="#lit-kosak">Kosak (2008.)</a> prenosi riječi skladatelja Aarona McLerana, koji dinamičku glazbu opisuje kao „drugačiji način skladanja“ u kojem zapravo „skladamo u vjerojatnostima“.</p>
+        <p>Polazimo od najpoznatije metode drugog pristupa, <dfn>Markovljevih lanaca</dfn>. Lanac bira sljedeći ton prema vjerojatnostima zapisanima u matrici prijelaza, a tu matricu možemo zadati glazbenim pravilima ili procijeniti iz postojećih melodija (<a href="#lit-fv">Fernández i Vico, 2013.</a>). Lanac ima i poznatu manu. Naime, niz koji proizvodi lokalno zvuči smisleno, ali nema dugoročnu strukturu, pa lanci niskog reda besciljno lutaju, a lanci visokog reda uglavnom prepričavaju melodije iz kojih su učili. Zato ćemo ga nadograđivati onako kako to rade stvarni alati za glazbenike i igre, ritmom i slojevima. Glazbu gradimo u nekoliko stupnjeva, a svaki možete poslušati na ovoj stranici. Najprije sasvim slučajni tonovi, zatim Markovljevi lanci iz pravila i iz melodija, nakon toga dodajemo euklidski ritam i na kraju napetost.</p>
+    </section>
+    <section id="brojevi">
+      <h2>Glazba kao brojevi</h2>
+        <h3>Kako računalu objasniti što je ton?</h3>
+          <p>
+            Računalo ne zna što je ton koji mi čujemo, pa su mu potrebne matematika i fizika da bi ga moglo razumjeti. Glazbu zato najprije treba pretvoriti u brojeve.
+          </p>
+          <p>
+            Zvuk čistog tona je titranje zraka opisano funkcijom
+          </p>
+          $$y(t)=A\sin(2\pi f t),$$
+          <p>
+            gdje je $t$ vrijeme u sekundama, amplituda $A$ određuje glasnoću, a frekvencija $f$ (u hercima, Hz) visinu tona (<a href="https://www.cs.cmu.edu/~15322/book/ch03/01.html" target="_blank" rel="noopener">Donahue, 2026., 3.1</a>). Što je veća $f$, ton je viši. Dakle, da bi računalo odsviralo ton, dovoljno mu je zadati njegovu frekvenciju i trajanje.
+          </p>
+          <p>
+            Ton zadan frekvencijom i trajanjem treba još pretvoriti u zvuk. U ovom radu to obavlja <em>Web Audio API</em>, sučelje preglednika za zvuk. Mi mu predamo frekvenciju i trajanje svakog tona, a on izračuna vrijednosti vala. Računalo pritom val ne pamti kao neprekidnu funkciju, nego kao niz brojeva, najčešće 44&nbsp;100 vrijednosti u sekundi (frekvencija uzorkovanja). Zvučna kartica te brojeve pretvara u napon koji pokreće membranu zvučnika i tako čujemo ton.
+          </p>
+
+        <h3>Od frekvencije do MIDI broja</h3>
+          <p>
+            Glazba ne koristi proizvoljne frekvencije. Dva tona čije su frekvencije u omjeru $2:1$ zvuče „isto“, samo je jedan viši od drugoga. Taj razmak zove se <dfn>oktava</dfn>. Glazbena teorija dijeli oktavu na 12 jednakih koraka, <dfn>polustepena</dfn>. Da bi 12 jednakih koraka dalo udvostručenje frekvencije, svaki korak mora množiti frekvenciju istim brojem $q$ za koji je $q^{12}=2$, dakle $q=2^{1/12}\approx 1{,}0595$.
+          </p>
+          <p>
+            Tonove zato numeriramo cijelim brojevima, tzv. <dfn>MIDI brojevima</dfn>. Svaki sljedeći broj je polustepen više. Dogovorno se za polazište uzima ton A4 s frekvencijom 440 Hz i MIDI brojem 69. Ton koji je $p-69$ polustepena iznad njega ima frekvenciju
+          </p>
+          $$f(p)=440\cdot 2^{(p-69)/12}.$$
+
+        <h3>Ljestvice i stupnjevi</h3>
+          <p>
+            Ne zvuče svih 12 tonova jednako ugodno jedni uz druge, zato se melodije uglavnom grade od manjeg skupa tonova, <dfn>ljestvice</dfn>. Ljestvica je podskup od sedam (ponekad pet) tonova koji „odgovaraju jedan drugome“. Zapisuje se kao niz razmaka (u polustepenima) od njezina prvog tona, koji se zove <dfn>tonika</dfn>. Najpoznatija je durska ljestvica:
+          </p>
+          $$s=(0,\ 2,\ 4,\ 5,\ 7,\ 9,\ 11),$$
+          <p>
+            tj. razmaci između susjednih tonova su redom 2, 2, 1, 2, 2, 2, 1. Za toniku C to su bijele tipke klavira: C, D, E, F, G, A, H.
+          </p>
+          <p>
+            Melodiju je zato praktično zapisati kao niz <dfn>stupnjeva</dfn> ljestvice i tek onda ih pretvoriti u MIDI brojeve. Stupanj $k$ odgovara MIDI broju
+          </p>
+          $$m(k)=t+s_{\,k \bmod 7}+12\left\lfloor \frac{k}{7}\right\rfloor,$$
+          <p>
+            gdje je $t$ MIDI broj tonike. Ostatak $k \bmod 7$ određuje koji je ton unutar oktave, a $\lfloor k/7\rfloor$ za koliko se oktava pomičemo.
+          </p>
+          <p>
+            U modelu koji gradimo stanja su stupnjevi ljestvice, a ne frekvencije ni MIDI brojevi. To ima dvije prednosti: svaki odabrani ton na taj način pripada ljestvici, a promjena tonaliteta je besplatna, jer se bira samo nova tonika.
+          </p>
+          <p>
+            U ovom radu koristimo $n=12$ stanja, stupnjeve od $k=0$ (C4) do $k=11$ (G5), dakle bijele tipke klavira od C4 do G5. Ostatak rada bavi se pitanjem kako računalo bira sljedeće stanje.
+          </p>
+
+    </section>
+
+    <section id="matematika">
+      <h2>Od slučajnih tonova do Markovljeva lanca</h2>
+        <h3 id="slucajno">Prvi pokušaj: sasvim slučajno generiranje</h3>
+          <p>
+            Prvo što padne na pamet je: „Ako već generiramo bilo kakvu glazbu, zašto ne bismo birali tonove sasvim slučajno?“ Nažalost, to ne zvuči kao melodija, već kao nasumično kuckanje tonova. Ako se tonovi biraju potpuno nasumično, oni se ne povezuju u melodiju, nego zvuče kao šum. Možemo to zamisliti kao bacanje kocke: što padne, to sviramo. Poslušajte kako to zvuči:
+          </p>
+          <p>
+            <button id="gumb-slucajno" type="button">▶ Poslušaj slučajne tonove</button>
+          </p>
+          <p>
+            S obzirom na to da se malo tonova koristi i svi su u istoj ljestvici, ovo ne zvuči uhu toliko neugodno i loše, ali ipak je previše slučajno i nepovezano. Pokušajmo matematički opisati zašto to nije dobro rješenje.
+          </p>
+          <p>
+            <strong>Model.</strong> Slučajna melodija je niz $X_1, X_2, X_3, \dots$ međusobno <em>nezavisnih</em> slučajnih varijabli s vrijednostima u skupu stupnjeva $\{0, 1, \dots, n-1\}$, sve s jednolikom razdiobom:
+          </p>
+          $$P(X_t = k) = \frac{1}{n}, \qquad k = 0, 1, \dots, n-1.$$
+          <p>
+            Takav niz slučajnih varijabli zove se <dfn>stohastički proces</dfn> (<a href="https://www.cs.cmu.edu/~15322/book/ch14/00.html" target="_blank" rel="noopener">Donahue, 2026., 14.0</a>).
+          </p>
+          <p>
+            Nezavisnost znači da trenutni ton ništa ne govori o sljedećem:
+          </p>
+          $$P(X_{t+1} = j \mid X_t = i) = P(X_{t+1} = j) = \frac{1}{n}.$$
+          <p>
+            Prava melodija ponaša se drugačije. Naime, tonovi se uglavnom mijenjaju za mali korak, a veliki skokovi su rijetki. Zato kao mjeru „besciljnosti“ uzimamo <dfn>skok</dfn>, tj. udaljenost $|X_{t+1} - X_t|$ između dvaju uzastopnih tonova, izraženu u stupnjevima.
+          </p>
+          <p>
+            <strong>Tvrdnja.</strong> Ako su $X$ i $Y$ nezavisni i jednoliko raspoređeni na $\{0, 1, \dots, n-1\}$, onda je očekivani skok
+          </p>
+          $$E|X - Y| = \frac{n^2 - 1}{3n}.$$
+          <p>
+            <strong>Dokaz.</strong> Svaki od $n^2$ parova $(i, j)$ ima vjerojatnost $1/n^2$. Za $d \ge 1$ postoji $n - d$ parova s $j = i + d$ i isto toliko s $j = i - d$, pa je
+          </p>
+          $$P(|X - Y| = d) = \frac{2(n - d)}{n^2}, \qquad d = 1, \dots, n - 1.$$
+          <p>Zato je</p>
+          $$E|X - Y| = \sum_{d=1}^{n-1} d \cdot \frac{2(n-d)}{n^2} = \frac{2}{n^2}\left( n\sum_{d=1}^{n-1} d - \sum_{d=1}^{n-1} d^2 \right).$$
+          <p>
+            Uvrstimo li $\sum_{d=1}^{n-1} d = \frac{n(n-1)}{2}$ i $\sum_{d=1}^{n-1} d^2 = \frac{(n-1)n(2n-1)}{6}$, dobivamo
+          </p>
+          $$E|X - Y| = \frac{2}{n^2} \cdot \frac{n(n-1)\bigl(3n - (2n-1)\bigr)}{6} = \frac{2}{n^2} \cdot \frac{n(n-1)(n+1)}{6} = \frac{n^2 - 1}{3n}. \qquad \square$$
+          <p>
+            Za $n = 2$ formula daje $\frac{1}{2}$. Doista, dva tona su jednaka s vjerojatnošću $\frac{1}{2}$ (skok 0) ili različita s vjerojatnošću $\frac{1}{2}$ (skok 1).
+            Za $n = 12$ očekivani skok iznosi $\frac{143}{36} \approx 3{,}97$ stupnja, dakle više od pola oktave pri svakom tonu. U dječjim pjesmama koje kasnije koristimo za učenje prosječni skok je samo oko 1,2 stupnja, pa slučajni tonovi skaču više od tri puta više od stvarnih melodija. Uz to nemaju toniku kojoj se vraćaju, pa nema osjećaja završetka, i nemaju motiva koji se ponavljaju.
+          </p>
+          <p>
+            <strong>Što nedostaje.</strong> Model griješi u dvije stvari. Prvo, nisu svi tonovi jednako važni jer se tonika i tonovi toničnog akorda javljaju češće od ostalih. To bismo mogli popraviti tako da tonovima damo nejednake vjerojatnosti. Drugo, i s nejednakim vjerojatnostima tonovi ostaju nezavisni, pa model ne može izraziti da je sljedeći ton obično <em>blizu</em> trenutnog. Treba nam model u kojem sljedeći ton ovisi o trenutnom. To je Markovljev lanac.
+          </p>
+
+        <h3 id="lanac">Drugi pokušaj: Markovljev lanac</h3>
+          <p>
+            U prethodnom odjeljku vidjeli smo da slučajnim tonovima nedostaje veza jer sljedeći ton ne zna ništa o trenutnom. Najjednostavniji model koji to popravlja je <dfn>Markovljev lanac</dfn>. U njemu se sljedeći ton i dalje bira slučajno, ali vjerojatnosti ovise o tonu koji upravo svira.
+          </p>
+          <p>
+            <strong>Definicija</strong> (prema <a href="#lit-lpw">Levin i Peres, 2017.</a>, odjeljak 1.1, jednadžba (1.1); <a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>, definicija 45)<strong>.</strong> Niz slučajnih varijabli $X_0, X_1, X_2, \dots$ s vrijednostima u konačnom skupu stanja $\{0, 1, \dots, n-1\}$ je <em>Markovljev lanac</em> s matricom prijelaza $P = (p_{ij})$ ako za svaki $t \ge 0$, sva stanja $i, j$ i svaku povijest $x_0, \dots, x_{t-1}$ (s pozitivnom vjerojatnošću) vrijedi
+          </p>
+          $$P(X_{t+1} = j \mid X_t = i,\ X_{t-1} = x_{t-1}, \dots, X_0 = x_0) = P(X_{t+1} = j \mid X_t = i) = p_{ij}.$$
+          <p>
+            Taj uvjet zove se <dfn>Markovljevo svojstvo</dfn>: sljedeće stanje ovisi samo o trenutnom, a ne o tome kako se do njega došlo. Kod nas su stanja stupnjevi ljestvice, a $p_{ij}$ je vjerojatnost da iza tona $i$ dođe ton $j$.
+          </p>
+          <p>
+            Preciznije, ovo je lanac <em>prvog reda</em>: „pamti“ samo jedan ton unatrag. U glazbenoj literaturi koriste se i lanci <em>višeg reda</em>, u kojima sljedeći ton ovisi o nekoliko prethodnih (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3). Oni nisu nova vrsta objekta: lanac reda $r$ je obični Markovljev lanac kojem je stanje cijeli niz od zadnjih $r$ tonova. Vratit ćemo im se u odjeljku <a href="#visi-red">Lanci višeg reda</a>.
+          </p>
+          <p>
+            Brojeve $p_{ij}$ slažemo u <dfn>matricu prijelaza</dfn> $P = (p_{ij})$. Redak $i$ je razdioba sljedećeg tona kad smo u stanju $i$, pa vrijedi
+          </p>
+          $$p_{ij} \ge 0 \quad \text{za sve } i, j, \qquad \sum_{j} p_{ij} = 1 \quad \text{za svaki } i.$$
+          <p>
+            Matrica s tim svojstvima zove se <dfn>stohastička</dfn> (<a href="#lit-lpw">Levin i Peres, 2017.</a>, odjeljak 1.1).
+          </p>
+          <p>
+            <strong>Primjer.</strong> Uzmimo samo tri tona, C, E i G, i matricu
+          </p>
+          $$P = \begin{pmatrix} 0{,}2 & 0{,}5 & 0{,}3 \\ 0{,}3 & 0{,}3 & 0{,}4 \\ 0{,}6 & 0{,}2 & 0{,}2 \end{pmatrix} \qquad (\text{retci i stupci redom: C, E, G}).$$
+          <p>
+            Ako sada svira C, sljedeći ton je E s vjerojatnošću 0,5. Vjerojatnost da iza C dođe E, a zatim G, iznosi $p_{CE} \cdot p_{EG} = 0{,}5 \cdot 0{,}4 = 0{,}2$. Općenito, iz definicije uvjetne vjerojatnosti i Markovljeva svojstva slijedi da je vjerojatnost cijelog niza tonova umnožak vjerojatnosti prijelaza:
+          </p>
+          $$P(X_0 = i_0, X_1 = i_1, \dots, X_t = i_t) = P(X_0 = i_0)\, p_{i_0 i_1}\, p_{i_1 i_2} \cdots p_{i_{t-1} i_t}.$$
+          <p>
+            Lanac se zorno crta kao usmjereni graf: tonovi su čvorovi, a strelica od $i$ do $j$ nosi vjerojatnost $p_{ij}$ (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3; <a href="#lit-lpw">Levin i Peres, 2017.</a>, odjeljak 1.7). Slučajni tonovi iz prethodnog odjeljka poseban su slučaj lanca u kojem su svi retci jednaki, $p_{ij} = 1/n$.
+          </p>
+          <figure class="slika">
+            <svg viewBox="0 0 540 360" role="img" aria-label="Graf Markovljeva lanca s tri tona C, E i G: strelice nose vjerojatnosti prijelaza iz matrice P.">
+              <defs><marker id="strelica" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+              <style>.brid{fill:none;stroke:var(--muted);stroke-width:1.6}.vj{fill:var(--ink);font:13px var(--mono);text-anchor:middle}.cvor{fill:var(--mint-soft);stroke:var(--mint);stroke-width:2}.ime{fill:var(--ink);font:700 20px var(--display);text-anchor:middle}</style>
+              <path d="M139 282 Q270 245 397 281" class="brid" marker-end="url(#strelica)"/>
+              <text x="269" y="253" class="vj">0,5</text>
+              <path d="M401 298 Q270 335 143 299" class="brid" marker-end="url(#strelica)"/>
+              <text x="271" y="335" class="vj">0,3</text>
+              <path d="M120 262 Q155 160 241 103" class="brid" marker-end="url(#strelica)"/>
+              <text x="157" y="167" class="vj">0,3</text>
+              <path d="M260 113 Q225 215 139 272" class="brid" marker-end="url(#strelica)"/>
+              <text x="223" y="216" class="vj">0,6</text>
+              <path d="M405 274 Q315 215 281 117" class="brid" marker-end="url(#strelica)"/>
+              <text x="318" y="218" class="vj">0,4</text>
+              <path d="M295 101 Q385 160 419 258" class="brid" marker-end="url(#strelica)"/>
+              <text x="382" y="165" class="vj">0,2</text>
+              <path d="M86 272 C40 250, 40 330, 84 308" class="brid" marker-end="url(#strelica)"/>
+              <text x="42" y="294" class="vj">0,2</text>
+              <path d="M454 272 C500 250, 500 330, 456 308" class="brid" marker-end="url(#strelica)"/>
+              <text x="498" y="294" class="vj">0,3</text>
+              <path d="M254 60 C230 10, 310 10, 288 60" class="brid" marker-end="url(#strelica)"/>
+              <text x="270" y="22" class="vj">0,2</text>
+              <circle cx="110" cy="290" r="30" class="cvor"/>
+              <text x="110" y="297" class="ime">C</text>
+              <circle cx="430" cy="290" r="30" class="cvor"/>
+              <text x="430" y="297" class="ime">E</text>
+              <circle cx="270" cy="85" r="30" class="cvor"/>
+              <text x="270" y="92" class="ime">G</text>
+            </svg>
+            <figcaption>Graf lanca iz primjera: čvorovi su tonovi, a strelica od $i$ do $j$ nosi vjerojatnost $p_{ij}$. Zbroj brojeva na strelicama koje izlaze iz svakog čvora je 1.</figcaption>
+          </figure>
+
+        <h3 id="biranje">Kako se bira sljedeći ton?</h3>
+          <p>
+            Pretpostavimo da je lanac u stanju $i$ i da je redak $i$ matrice $P$ jednak $(p_{i0},\dots,p_{i,n-1})$. Računalo zna generirati samo slučajan broj $u$ jednoliko raspoređen na $[0,1)$. Iz njega treba dobiti stanje $j$ s vjerojatnošću $p_{ij}$.
+          </p>
+          <p><strong>Algoritam.</strong> Izračunamo kumulativne zbrojeve</p>
+          $$S_j=p_{i0}+p_{i1}+\dots+p_{ij},\qquad S_{-1}=0,\quad S_{n-1}=1,$$
+          <p>
+            i odaberemo najmanji $j$ za koji je $u \lt S_j$. Drugim riječima, interval $[0,1)$ razrežemo na dijelove $[S_{j-1},S_j)$ duljine $p_{ij}$ i gledamo u koji pada $u$. Ovaj postupak naziva se <em>inverzna transformacija</em> (<a href="#lit-dev">Devroye, 1986.</a>, poglavlje III, odjeljak III.2).
+          </p>
+          <p><strong>Tvrdnja.</strong> Ovako odabrano stanje ima točno vjerojatnost $p_{ij}$.</p>
+          <p>
+            <strong>Dokaz.</strong> Za jednoliki $u$ vrijedi $P(a\le u \lt b)=b-a$ za sve $0\le a\le b\le 1$. Stanje $j$ odabrano je točno onda kad je $S_{j-1}\le u \lt S_j$, a vjerojatnost tog događaja je
+          </p>
+          $$P(\text{izabran } j)=S_j-S_{j-1}=p_{ij}.\qquad\square$$
+          <p>
+            <strong>Primjer.</strong> Za redak $(0{,}5;\ 0{,}3;\ 0{,}2)$ kumulativni zbrojevi su $(0{,}5;\ 0{,}8;\ 1)$. Za $u = 0{,}62$ vrijedi $0{,}5 \le 0{,}62 \lt 0{,}8$, pa je odabran drugi ton (E).
+          </p>
+
+        <h3 id="pravila">Matrica iz glazbenih pravila</h3>
+          <p>
+            Odakle uzeti vjerojatnosti $p_{ij}$? Prvi način je zadati ih ručno, prema glazbenoj teoriji. Tako se matrice najčešće zadaju u alatima za skladatelje (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3), a ručno zadane vjerojatnosti koristila je i <em>Illiac Suite</em> (<a href="https://www.cs.cmu.edu/~15322/book/ch14/05.html" target="_blank" rel="noopener">Donahue, 2026., 14.5</a>).
+          </p>
+          <p>
+            Takvu matricu mogli bismo složiti i sami, ali Donahue je to već napravio za lanac čija su stanja bijele tipke klavira od C4 do G5, dakle 12 tonova C-dura, pa preuzimamo njegovu matricu (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). Vjerojatnosti nije učio iz podataka, nego ih je zadao ručno, prema nekoliko jednostavnih glazbenih pravila:
+          </p>
+          <ol>
+            <li><strong>Blizina.</strong> Melodija najčešće ide na susjedni ton, gore ili dolje.</li>
+            <li><strong>Mali skokovi.</strong> Ponekad skoči malo dalje, a velikih skokova gotovo nema.</li>
+            <li><strong>Razrješenje.</strong> Vodeći ton H teži prema toniki C iznad sebe.</li>
+          </ol>
+          <p>Njegova matrica prijelaza (redak je trenutni ton, stupac sljedeći, a točka znači 0):</p>
+          <table>
+            <thead>
+              <tr><th>iz \ u</th><th>C4</th><th>D4</th><th>E4</th><th>F4</th><th>G4</th><th>A4</th><th>H4</th><th>C5</th><th>D5</th><th>E5</th><th>F5</th><th>G5</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>C4</th><td>·</td><td>0,4</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>D4</th><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>E4</th><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>F4</th><td>·</td><td>0,1</td><td>0,5</td><td>·</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>G4</th><td>·</td><td>·</td><td>0,2</td><td>0,2</td><td>0,1</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>A4</th><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>H4</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,2</td><td>·</td><td>0,7</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>C5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,1</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td></tr>
+              <tr><th>D5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>·</td></tr>
+              <tr><th>E5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td></tr>
+              <tr><th>F5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,6</td><td>·</td><td>0,2</td></tr>
+              <tr><th>G5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,3</td><td>·</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Svaki redak ima zbroj 1, pa je matrica stohastička. U njoj se vide sva tri pravila: najveće vjerojatnosti su uz dijagonalu (susjedni tonovi), dalje od nje su male ili jednake 0, a vodeći ton H4 razrješava se u C5 s vjerojatnošću 0,7. Većina vjerojatnosti jednaka je 0, pa lanac nikad ne skače preko cijele ljestvice.
+          </p>
+          <p>
+            Sve vjerojatnosti preuzete su od Donahuea bez izmjena. Ovakva matrica radi za svaku dursku melodiju, ali je proizvoljna jer bi drugi autor iste ideje zapisao drugim brojevima.
+          </p>
+          <p>
+            <button id="gumb-pravila" type="button">▶ Poslušaj lanac iz pravila</button>
+          </p>
+
+          <h4 id="stacionarna">Što se događa kad lanac svira dugo?</h4>
+          <p>
+            Kad lanac svira dugo, zanima nas koliko često svira koji ton. Razdioba $\pi$ na tonovima je <dfn>stacionarna</dfn> ako se korakom lanca ne mijenja:
+          </p>
+          $$\pi P = \pi, \qquad \pi_i \ge 0, \qquad \sum_i \pi_i = 1$$
+          <p>
+            (<a href="#lit-lpw">Levin i Peres, 2017.</a>, odjeljak 1.5, jednadžba (1.14)). Ako se u lancu iz svakog tona može doći u svaki drugi i lanac nije periodičan, takva razdioba postoji, jedinstvena je i lanac joj se s vremenom približava, bez obzira na to od kojeg tona krene (<a href="#lit-lpw">Levin i Peres, 2017.</a>, propozicija 1.14, korolar 1.17 i teorem 4.9). Naš lanac ispunjava oba uvjeta: iz svakog tona može se doći u svaki drugi, a tonovi G4 i C5 smiju se ponoviti, pa lanac nije periodičan.
+          </p>
+          <p>
+            Tako možemo provjeriti rade li pravila ono što smo htjeli. Tonovi toničnog akorda (C, E i G) zauzimaju oko $59\,\%$ vremena, a prosječni skok iznosi oko $1{,}4$ stupnja, dok je kod slučajnih tonova bio gotovo $4$.
+          </p>
+          <p>
+            <strong>Što nedostaje.</strong> Pravila su općenita, ali proizvoljna: vjerojatnosti je netko zadao ručno, prema osjećaju. Bolje bi bilo da vjerojatnosti <em>naučimo</em> iz pravih melodija. To je sljedeći stupanj.
+          </p>
+
+        <h3 id="naucena">Treći pokušaj: matrica naučena iz melodija</h3>
+          <p>
+            Matrica iz pravila zvuči kao glazba, ali njezine vjerojatnosti zadane su ručno. Bolje bi bilo naučiti matricu iz stvarnih melodija. Kad u pravoj pjesmi svira ton $i$, koji ton obično slijedi? Drugim riječima, matricu prijelaza <em>procjenjujemo</em> iz zbirke melodija. U istraživanjima je to najčešći način dobivanja matrice (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3).
+          </p>
+          <p>
+            <strong>Podaci.</strong> Koristimo šest dječjih pjesama iz zbirke <em>Our Old Nursery Rhymes</em> (<a href="#lit-moffat">Moffat, 1911.</a>), koja je kao notni zapis dostupna na Projectu Gutenberg: <em>Mary had a little lamb</em>, <em>Twinkle, twinkle, little star</em>, <em>Yankee Doodle</em>, <em>Here we go round the mulberry bush</em>, <em>Three blind mice</em> i <em>Jack and Jill</em>. Uzeli smo samo melodiju, prebacili je u C-dur i zapisali kao niz stupnjeva.
+          </p>
+          <p>
+            Neka je $n_{ij}$ broj puta kad se u melodijama iza tona $i$ pojavio ton $j$, a $n_i=\sum_j n_{ij}$ broj prijelaza koji kreću iz tona $i$. Prirodna procjena je udio:
+          </p>
+          $$\hat p_{ij}=\frac{n_{ij}}{n_i}.$$
+          <p>
+            <strong>Primjer.</strong> Prva fraza pjesme <em>Blistaj, blistaj</em> je C C G G A A G (isti primjer koristi <a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). Prijelazi su C→C, C→G, G→G, G→A, A→A i A→G. Iz C se jednom prelazi u C i jednom u G, pa je $\hat p_{CC}=\hat p_{CG}=\tfrac12$. Isto tako je $\hat p_{GG}=\hat p_{GA}=\tfrac12$ i $\hat p_{AA}=\hat p_{AG}=\tfrac12$.
+          </p>
+          <p>
+            Je li brojanje doista <em>najbolja</em> procjena? Da bismo to mogli reći, trebamo mjeru koliko dobro matrica opisuje melodije.
+          </p>
+          <p>
+            <strong>Vjerodostojnost.</strong> Za matricu $P$ i opaženu melodiju $x_0,x_1,\dots,x_N$, <dfn>vjerodostojnost</dfn> (engl. <em>likelihood</em>) je vjerojatnost da lanac s matricom $P$ odsvira baš tu melodiju, ako krene od istog prvog tona. Po formuli za vjerojatnost niza iz odjeljka <a href="#lanac">Drugi pokušaj: Markovljev lanac</a>,
+          </p>
+          $$L(P)=p_{x_0x_1}\,p_{x_1x_2}\cdots p_{x_{N-1}x_N}=\prod_{i,j}p_{ij}^{\,n_{ij}},$$
+          <p>
+            jer se faktor $p_{ij}$ pojavljuje točno onoliko puta koliko je puta u melodiji ton $j$ slijedio iza tona $i$. Za više melodija vjerodostojnosti se množe, pa formula ostaje ista, samo se $n_{ij}$ broje u svim melodijama zajedno. Što je $L(P)$ veća, to matrica bolje „objašnjava“ melodije. <dfn>Procjena najveće vjerodostojnosti</dfn> je matrica koja maksimizira $L(P)$.
+          </p>
+          <p>
+            <strong>Primjer.</strong> Donahue to pokazuje na frazi C C G G A A G. Ako svaki od šest tonova C, D, E, F, G, A biramo s vjerojatnošću $\tfrac16$, vjerojatnost fraze je $(\tfrac16)^7=\tfrac{1}{279\,936}$. Ako biramo samo između tri tona fraze, ona je $(\tfrac13)^7=\tfrac{1}{2187}$, dakle 128 puta veća. Lanac naučen brojanjem, koji kreće od prvog tona fraze, odsvira je s vjerojatnošću $(\tfrac12)^6=\tfrac{1}{64}$ (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>).
+          </p>
+          <p>
+            <strong>Teorem</strong> (<a href="#lit-ag">Anderson i Goodman, 1957.</a>)<strong>.</strong> Među svim stohastičkim matricama $P$ vjerodostojnost $L(P)$ je najveća za
+          </p>
+          $$\hat p_{ij}=\frac{n_{ij}}{n_i}\qquad\text{za svaki ton } i \text{ s } n_i\gt 0.$$
+          <p>
+            Rezultat je prirodan: najbolja procjena vjerojatnosti prijelaza je upravo <em>relativna frekvencija</em> tog prijelaza u melodijama.
+          </p>
+          <p>
+            <strong>Problem malog uzorka i izglađivanje.</strong> Šest kratkih pjesama je malo podataka. Prijelaz koji se u njima nikad nije pojavio dobiva vjerojatnost 0, pa ga lanac nikad neće odsvirati. Ton koji se u melodijama uopće ne pojavljuje ($n_i=0$) nema ni definiran redak. Zato svakom broju dodajemo malu konstantu $\alpha\gt 0$:
+          </p>
+          $$\hat p_{ij}=\frac{n_{ij}+\alpha}{n_i+n\alpha},$$
+          <p>
+            gdje je $n$ broj tonova. Za $\alpha=1$ to je poznato <em>Laplaceovo izglađivanje</em> (<a href="#lit-jm">Jurafsky i Martin, 2024.</a>, odjeljci 3.6.1 i 3.6.2). Mi koristimo $\alpha=0{,}01$: neviđeni prijelazi postaju mogući, ali vrlo rijetki, a ton koji se nije pojavio dobiva jednoliki redak.
+          </p>
+          <p>
+            <button id="gumb-melodije" type="button">▶ Poslušaj lanac naučen iz melodija</button>
+          </p>
+          <p>
+            <strong>Što nedostaje.</strong> Naučeni lanac zvuči sličnije pravim pjesmama, ali i dalje „pamti“ samo jedan ton unatrag. Zato ne može ponoviti motiv od nekoliko tonova niti zna gdje je u frazi. Prirodno je pitati: što ako lanac pamti dva ili tri tona?
+          </p>
+
+        <h3 id="visi-red">Lanci višeg reda</h3>
+          <p>
+            Lanac prvog reda pamti samo jedan ton. Zato ne zna dolazi li melodija do tog tona odozgo ili odozdo, odnosno padaju li tonovi ili rastu, a i to je bitno da bismo u pjesmi dobili motive. Zato pokušavamo s lancem višeg reda, u kojem dopuštamo da sljedeći ton ovisi o zadnjih $r$ tonova.
+          </p>
+          <p>
+            <strong>Definicija.</strong> Niz $X_0, X_1, \dots$ je <dfn>Markovljev lanac reda $r$</dfn> ako sljedeći ton ovisi samo o zadnjih $r$ tonova:
+          </p>
+          $$P(X_{t+1}=j \mid X_t,\dots,X_0)=P(X_{t+1}=j \mid X_t,\dots,X_{t-r+1}).$$
+          <p>
+            Niz zadnjih $r$ tonova zovemo <dfn>kontekst</dfn> i označavamo s $c$. Za $r=1$ to je lanac iz prethodnih odjeljaka. U literaturi se lanac reda $r$ često zove <em>n-gram</em> model, gdje je $n=r+1$ duljina niza tonova koji brojimo, lanac prvog reda je <em>bigram</em>, a lanac drugog reda <em>trigram</em> (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>).
+          </p>
+          <p>
+            <strong>Ništa novo, samo veća stanja.</strong> Ako za stanje uzmemo cijeli kontekst umjesto jednog tona, lanac reda $r$ postaje običan lanac prvog reda: iz konteksta $(x_{t-r+1},\dots,x_t)$ prelazi u $(x_{t-r+2},\dots,x_t,j)$ s vjerojatnošću $p(j\mid c)$. Zato vrijedi sve što smo već pokazali. Vjerojatnosti učimo brojanjem,
+          </p>
+          $$\hat p(j\mid c)=\frac{n_{cj}}{n_c},$$
+          <p>
+            gdje je $n_{cj}$ broj puta kad je u melodijama iza konteksta $c$ došao ton $j$, a $n_c$ broj pojavljivanja konteksta $c$. Sljedeći ton biramo istom inverznom transformacijom. Ako se kontekst u melodijama nije pojavio, gledamo kraći kontekst, a na kraju samo zadnji ton.
+          </p>
+          <p>
+            <strong>Cijena.</strong> Kontekst reda $r$ može biti bilo koja od $12^r$ $r$-torki tonova, pa lanac ima $12^{r+1}$ vjerojatnosti. Naših šest pjesama ima samo 280 tonova. Većina konteksta se zato nikad ne pojavi, a mnogi od onih koji se pojave imaju samo jedan nastavak. U takvom kontekstu lanac nema izbora i doslovno ponavlja pjesmu. Donahue tu pojavu naziva <em>prokletstvom dimenzionalnosti</em> (engl. <em>curse of dimensionality</em>): što je red veći, to je tablica brojanja rjeđa, odnosno sve je više vjerojatnosti jednako 0. Na cijeloj pjesmi <em>Twinkle, Twinkle, Little Star</em> (42 tona) različito od nule je 38,9 % brojanja za lanac prvog reda, a samo 8,3 % za lanac drugog reda (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>).
+          </p>
+          <p>
+            <strong>Zaključak.</strong> S porastom reda lanac sve više prepričava pjesme iz kojih je učio umjesto da stvara nove. To su primijetili već Brooks i suradnici, koji su na 37 melodija isprobali redove od 1 do 8: niski redovi su lutali, a visoki su gotovo reproducirali originale (Brooks i sur., 1957., prema <a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). I danas se kao dobar izbor navode mali redovi (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>).
+          </p>
+          <p>
+            <strong>Što nedostaje.</strong> Ni viši red ne rješava ono što se najviše čuje: svi tonovi traju jednako dugo. Melodiji treba ritam.
+          </p>
+
+    </section>
+    <section id="ritam">
+      <h2>Ritam: euklidski ritmovi</h2>
+          <p>
+            Markovljev lanac odlučuje koji će ton zasvirati, ali ne i kada. Zato svi tonovi traju jednako dugo i melodija zvuči kao da je svira stroj. Glazbi treba ritam.
+          </p>
+          <p>
+            <strong>Takt kao niz koraka.</strong> Takt podijelimo na $n$ jednakih koraka. U glazbi je najčešće $n=16$, odnosno takt od četiri četvrtinke podijeljen na šesnaestinke. U nekim koracima zvuk svira, a u ostalima je tišina. Ritam zapisujemo nizom znakova u kojem <code>x</code> znači udarac, a <code>.</code> tišinu. Tako je <code>x...x...x...x...</code> ritam s udarcem na svaku četvrtinku.
+          </p>
+          <p>
+            <strong>Ideja.</strong> Želimo rasporediti $k$ udaraca u $n$ koraka <em>što ravnomjernije</em>. Ako $k$ dijeli $n$, to je jednostavno: udarci su na svakom $\tfrac nk$-tom koraku. Ali kako rasporediti, recimo, 3 udarca u 8 koraka? Idealno bi bili na mjestima $0$, $\tfrac83$ i $\tfrac{16}3$. Koraci su, međutim, cijeli brojevi, pa svako idealno mjesto zaokružimo prema gore.
+          </p>
+          <p>
+            <strong>Definicija.</strong> Za cijele brojeve $1\le k\le n$, <dfn>euklidski ritam</dfn> $E(k,n)$ je skup koraka
+          </p>
+          $$E(k,n)=\Bigl\{\Bigl\lceil \tfrac{i\,n}{k}\Bigr\rceil : i=0,1,\dots,k-1\Bigr\}.$$
+          <p>
+            <strong>Primjer.</strong> Za $E(3,8)$ računamo $\lceil 0\rceil=0$, $\lceil \tfrac83\rceil=3$ i $\lceil\tfrac{16}3\rceil=6$, pa je ritam <code>x..x..x.</code>. To je <em>tresillo</em>, ritam kubanske glazbe koji se čuje i u velikom dijelu popularne glazbe. Isto tako je $E(5,8)=\{0,2,4,5,7\}$, odnosno <code>x.x.xx.x</code>, kubanski <em>cinquillo</em>. Toussaint je pokazao da na ovaj način nastaje velik broj tradicionalnih ritmova iz cijelog svijeta (<a href="#lit-toussaint">Toussaint, 2005.</a>).
+          </p>
+          <figure class="slika">
+            <svg viewBox="0 0 540 250" role="img" aria-label="Euklidski ritmovi E(3,8), E(5,8) i E(7,12) prikazani na krugu: koraci su točke na krugu, udarci su istaknuti i spojeni mnogokutom.">
+<style>.ek-krug{fill:none;stroke:var(--line);stroke-width:1.5}.ek-poli{fill:var(--mint-soft);stroke:var(--mint);stroke-width:1.8}.ek-udarac{fill:var(--mint)}.ek-tisina{fill:var(--bg);stroke:var(--muted);stroke-width:1.4}.ek-ime{fill:var(--ink);font:700 15px var(--mono);text-anchor:middle}.ek-opis{fill:var(--muted);font:13px var(--text);text-anchor:middle}</style>
+<circle cx="90" cy="100" r="62" class="ek-krug"/>
+<polygon class="ek-poli" points="90.0,38.0 133.8,143.8 28.0,100.0"/>
+<circle cx="90.0" cy="38.0" r="7" class="ek-udarac"/>
+<circle cx="133.8" cy="56.2" r="4" class="ek-tisina"/>
+<circle cx="152.0" cy="100.0" r="4" class="ek-tisina"/>
+<circle cx="133.8" cy="143.8" r="7" class="ek-udarac"/>
+<circle cx="90.0" cy="162.0" r="4" class="ek-tisina"/>
+<circle cx="46.2" cy="143.8" r="4" class="ek-tisina"/>
+<circle cx="28.0" cy="100.0" r="7" class="ek-udarac"/>
+<circle cx="46.2" cy="56.2" r="4" class="ek-tisina"/>
+<text x="90" y="192" class="ek-ime">E(3,8)</text>
+<text x="90" y="210" class="ek-opis">tresillo</text>
+<circle cx="270" cy="100" r="62" class="ek-krug"/>
+<polygon class="ek-poli" points="270.0,38.0 332.0,100.0 270.0,162.0 226.2,143.8 226.2,56.2"/>
+<circle cx="270.0" cy="38.0" r="7" class="ek-udarac"/>
+<circle cx="313.8" cy="56.2" r="4" class="ek-tisina"/>
+<circle cx="332.0" cy="100.0" r="7" class="ek-udarac"/>
+<circle cx="313.8" cy="143.8" r="4" class="ek-tisina"/>
+<circle cx="270.0" cy="162.0" r="7" class="ek-udarac"/>
+<circle cx="226.2" cy="143.8" r="7" class="ek-udarac"/>
+<circle cx="208.0" cy="100.0" r="4" class="ek-tisina"/>
+<circle cx="226.2" cy="56.2" r="7" class="ek-udarac"/>
+<text x="270" y="192" class="ek-ime">E(5,8)</text>
+<text x="270" y="210" class="ek-opis">cinquillo</text>
+<circle cx="450" cy="100" r="62" class="ek-krug"/>
+<polygon class="ek-poli" points="450.0,38.0 503.7,69.0 503.7,131.0 450.0,162.0 419.0,153.7 388.0,100.0 419.0,46.3"/>
+<circle cx="450.0" cy="38.0" r="7" class="ek-udarac"/>
+<circle cx="481.0" cy="46.3" r="4" class="ek-tisina"/>
+<circle cx="503.7" cy="69.0" r="7" class="ek-udarac"/>
+<circle cx="512.0" cy="100.0" r="4" class="ek-tisina"/>
+<circle cx="503.7" cy="131.0" r="7" class="ek-udarac"/>
+<circle cx="481.0" cy="153.7" r="4" class="ek-tisina"/>
+<circle cx="450.0" cy="162.0" r="7" class="ek-udarac"/>
+<circle cx="419.0" cy="153.7" r="7" class="ek-udarac"/>
+<circle cx="396.3" cy="131.0" r="4" class="ek-tisina"/>
+<circle cx="388.0" cy="100.0" r="7" class="ek-udarac"/>
+<circle cx="396.3" cy="69.0" r="4" class="ek-tisina"/>
+<circle cx="419.0" cy="46.3" r="7" class="ek-udarac"/>
+<text x="450" y="192" class="ek-ime">E(7,12)</text>
+<text x="450" y="210" class="ek-opis">durska ljestvica</text>
+</svg>
+            <figcaption>Euklidski ritmovi na krugu, kao kod Toussainta (2005.): koraci takta su točke na krugu, udarci su istaknuti i spojeni mnogokutom. Što je mnogokut pravilniji, to su udarci ravnomjernije raspoređeni.</figcaption>
+          </figure>
+          <p>
+            <strong>Odakle ime.</strong> Isti raspored daje postupak kojim je Bjorklund ravnomjerno raspoređivao impulse u akceleratorima neutrona. Taj postupak ima strukturu Euklidova algoritma za najveću zajedničku mjeru, pa je Toussaint takve ritmove nazvao euklidskima (<a href="#lit-toussaint">Toussaint, 2005.</a>). Mi taj postupak ne trebamo, jer formula sa zaokruživanjem daje isti ritam, do na pomak početka.
+          </p>
+          <p>
+            Na primjeru $E(3,8)$: krenemo od tri udarca i pet tišina, pa u svakom koraku grupe s kraja „lijepimo“ na grupe s početka. Koliko grupa pritom ostane, točno su ostaci u Euklidovu algoritmu za brojeve 5 i 3:
+          </p>
+          <table>
+            <thead>
+              <tr><th>korak</th><th>Bjorklund: grupe</th><th>Euklid</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td><code>[x] [x] [x]</code> · <code>[.] [.] [.] [.] [.]</code></td><td>brojevi 5 i 3</td></tr>
+              <tr><td>1</td><td><code>[x.] [x.] [x.]</code> · <code>[.] [.]</code></td><td>$5 = 1\cdot 3 + 2$</td></tr>
+              <tr><td>2</td><td><code>[x..] [x..]</code> · <code>[x.]</code></td><td>$3 = 1\cdot 2 + 1$</td></tr>
+              <tr><td>kraj</td><td><code>x..x..x.</code></td><td>ostatak 1, kraj</td></tr>
+            </tbody>
+          </table>
+          <p>
+            U prvom koraku svaki od tri udarca uzme po jednu tišinu, pa ostanu dvije. U drugom se te dvije zalijepe na prve dvije grupe, pa ostane jedna grupa i postupak staje. Dobili smo tresillo, isti kao formulom.
+          </p>
+          <p>
+            <strong>Lema 1</strong> (je li korak udarac)<strong>.</strong> Za $0\le j\lt n$ vrijedi
+          </p>
+          $$j\in E(k,n)\iff (j\,k)\bmod n \lt k.$$
+          <p>
+            <strong>Dokaz.</strong> $j=\lceil \tfrac{in}{k}\rceil$ znači $\tfrac{in}{k}\le j\lt \tfrac{in}{k}+1$, odnosno $in\le jk\lt in+k$. Dakle $j\in E(k,n)$ točno onda kad u intervalu $(jk-k,\ jk]$ leži neki višekratnik broja $n$. Iz $0\le j\le n-1$ slijedi da je pripadni $i$ automatski između $0$ i $k-1$. Najveći višekratnik od $n$ koji nije veći od $jk$ jest $jk-\bigl((jk)\bmod n\bigr)$. On leži u tom intervalu točno onda kad je $(jk)\bmod n\lt k$. $\square$
+          </p>
+          <p>
+            Lema 1 daje jednostavan test za svaki korak posebno, bez razlomaka i zaokruživanja. Tako ritam računamo i u kodu. Za $E(3,8)$: brojevi $3j \bmod 8$ za $j=0,\dots,7$ su $0,3,6,1,4,7,2,5$, a manji od 3 su na mjestima $0$, $3$ i $6$.
+          </p>
+          <p>
+            <strong>Lema 2.</strong> Za realne $x$ i $y$ vrijedi
+          </p>
+          $$\lceil x\rceil+\lceil y\rceil-1\ \le\ \lceil x+y\rceil\ \le\ \lceil x\rceil+\lceil y\rceil.$$
+          <p>
+            <strong>Dokaz.</strong> Iz $x+y\le\lceil x\rceil+\lceil y\rceil$, gdje je desna strana cijeli broj, slijedi desna nejednakost. Iz $x+y\gt(\lceil x\rceil-1)+(\lceil y\rceil-1)$ slijedi $\lceil x+y\rceil\gt\lceil x\rceil+\lceil y\rceil-2$, a budući da su obje strane cijeli brojevi, to je lijeva nejednakost. $\square$
+          </p>
+          <p>
+            <strong>Teorem</strong> (ravnomjernost euklidskog ritma; posebni slučaj teorema 4.1 u <a href="#lit-demaine">Demaine i sur., 2009.</a>, a dokaz ovdje je elementaran)<strong>.</strong> Neka je $1\le k\le n$. Svaki razmak između dvaju susjednih udaraca u $E(k,n)$, računajući i razmak od zadnjeg udarca do prvog udarca sljedećeg takta, iznosi $\lfloor \tfrac nk\rfloor$ ili $\lceil\tfrac nk\rceil$. Ako $k$ ne dijeli $n$, većih razmaka ima točno $n \bmod k$.
+          </p>
+          <p>
+            <strong>Dokaz.</strong> Označimo udarce s $a_i=\lceil \tfrac{in}{k}\rceil$ za $i=0,\dots,k-1$ i dodajmo $a_k=n$, prvi udarac sljedećeg takta. Razmaci su $d_i=a_{i+1}-a_i$. Po Lemi 2, uz $x=\tfrac{in}{k}$ i $y=\tfrac nk$, svaki $d_i$ je $\lceil\tfrac nk\rceil$ ili $\lceil\tfrac nk\rceil-1$. Ako $k$ dijeli $n$, svi razmaci su $\tfrac nk$. Inače je $\lceil\tfrac nk\rceil-1=\lfloor\tfrac nk\rfloor$, pa je svaki razmak $\lfloor\tfrac nk\rfloor$ ili $\lceil\tfrac nk\rceil$.
+          </p>
+          <p>
+            Razmaci zajedno pokrivaju cijeli takt, pa je $d_0+\dots+d_{k-1}=a_k-a_0=n$. Ako je $L$ broj većih razmaka, onda je $k\lfloor\tfrac nk\rfloor+L=n$, odnosno $L=n-k\lfloor\tfrac nk\rfloor=n\bmod k$. $\square$
+          </p>
+          <p>
+            Za tresillo $E(3,8)$ razmaci su $3,3,2$: dva veća razmaka, a $8\bmod 3=2$.
+          </p>
+          <p>
+            <strong>Posljedica: ritmovi i ljestvice.</strong> Teorem ne govori ništa o tome što su koraci, pa ga možemo primijeniti i na visinu tona. Uzmemo li za $n=12$ dvanaest polutonova oktave, dobivamo:
+          </p>
+          <ul>
+            <li>$E(7,12)=\{0,2,4,6,7,9,11\}$. Krenemo li od C, to su tonovi C, D, E, F♯, G, A, H, odnosno ljestvica G-dura. Po teoremu su razmaci 1 ili 2 polutona, a dvojki ima $12\bmod 7=5$. Upravo zato durska ljestvica ima pet cijelih stepena i dva polustepena (2 2 2 1 2 2 1).</li>
+            <li>$E(5,12)=\{0,3,5,8,10\}$ su tonovi jedne pentatonike. Razmaci su 2 ili 3 polutona, a trojki ima $12\bmod 5=2$.</li>
+          </ul>
+          <p>
+            Durska ljestvica i pentatonika su, dakle, „najravnomjernije“ moguće raspoređeni tonovi u oktavi. U teoriji glazbe takvi skupovi zovu se <dfn>maksimalno ravnomjerni skupovi</dfn> (Clough i Douthett, 1991., prema <a href="#lit-demaine">Demaine i sur., 2009.</a>). Demaine i suradnici pokazali su da su euklidski ritmovi upravo takvi skupovi (<a href="#lit-demaine">Demaine i sur., 2009.</a>). Isto načelo ravnomjernosti tako stvara i ritmove i ljestvice.
+          </p>
+          <p>
+            <strong>Što nedostaje.</strong> Za zadane $k$ i $n$ ritam je uvijek isti, pa ga formula ne „sklada“, nego samo ravnomjerno raspoređuje udarce. Računalo tek treba odlučiti <em>koliko</em> udaraca svirati. U glazbi za igre to ovisi o tome što se događa na ekranu: mirna scena ima malo udaraca, a napeta puno. To je sljedeći stupanj, napetost.
+          </p>
+    </section>
+    <section id="napetost">
+      <h2>Napetost: glazba koja prati igru</h2>
+          <p>
+            U igri se situacija stalno mijenja: igrač istražuje, pa ga netko napadne, pa opet pobjegne. Glazba bi to trebala pratiti, ali skladatelj ne može unaprijed napisati glazbu za svaki mogući trenutak. Zato igre koriste <em>adaptivnu</em> glazbu, glazbu koja se mijenja prema stanju igre.
+          </p>
+          <p>
+            <strong>Kako to rade igre.</strong> Poznata tehnika je <dfn>vertikalno slojevanje</dfn> (engl. <em>vertical layering</em>). Ista skladba podijeljena je na slojeve, na primjer ritam, bas i melodiju. Slojevi sviraju istovremeno, a igra ih uključuje i isključuje prema tome što se događa. U mirnoj sceni svira malo slojeva, a kako napetost raste, dodaju se novi (<a href="#lit-phillips">Phillips, 2021.</a>). Takva glazba je ipak unaprijed snimljena. Mi je želimo generirati.
+          </p>
+          <p>
+            <strong>Napetost kao jedan broj.</strong> Prechtl je napravio generator glazbe za igru koji Markovljevim lancem stvara glazbu u stvarnom vremenu, a mijenja je prema napetosti u igri (<a href="#lit-prechtl">Prechtl, 2016.</a>). Napetost je kod njega jedan broj između 0 i 1, izračunat iz udaljenosti igrača do najbližeg neprijatelja. Za svaki parametar glazbe zadane su dvije vrijednosti, jedna za mirnu i jedna za najnapetiju situaciju, a između njih se mijenja linearno (<a href="#lit-prechtl">Prechtl, 2016.</a>, odjeljak 4.2.2). Kod veće napetosti glazba je manje tonalna i brža, tj. tempo se udvostruči.
+          </p>
+          <p>
+            Isto radimo i mi. Napetost označavamo s $\tau\in[0,1]$, gdje je $0$ potpuno mirno, a $1$ najveća napetost. Na ovoj stranici napetost mijenjate klizačem, a u igri bi je postavljala sama igra, na primjer računanjem udaljenosti igrača od neprijatelja. Svaka veličina $v$ koja ovisi o napetosti računa se kao
+          </p>
+          $$v(\tau)=(1-\tau)\,v_{\text{mirno}}+\tau\, v_{\text{napeto}}.$$
+          <p><strong>Što se mijenja s napetošću:</strong></p>
+          <table>
+            <tr><th>što</th><th>mirno ($\tau=0$)</th><th>napeto ($\tau=1$)</th></tr>
+            <tr><td>matrica prijelaza</td><td>matrica iz pravila $P_1$</td><td>jednolika matrica $P_2$</td></tr>
+            <tr><td>tempo</td><td>60 udaraca u minuti</td><td>120 udaraca u minuti</td></tr>
+            <tr><td>glasnoća bubnja</td><td>0 (ne čuje se)</td><td>1 (puna)</td></tr>
+            <tr><td>euklidski ritam melodije</td><td>isti</td><td>isti</td></tr>
+          </table>
+          <p>
+            Ritam se ne mijenja. Prechtl također ne mijenja gustoću nota, nego tempo (<a href="#lit-prechtl">Prechtl, 2016.</a>). Bubanj je naš drugi sloj, pa je to vertikalno slojevanje, samo postupno: sloj ne „uskače“, nego se pojačava s napetošću.
+          </p>
+          <p>
+            <strong>Dvije matrice.</strong> Mirna matrica $P_1$ je matrica iz odjeljka <a href="#pravila">Matrica iz glazbenih pravila</a>: melodija ide malim koracima i vraća se tonici. Napeta matrica $P_2$ je jednolika matrica iz odjeljka <a href="#slucajno">Prvi pokušaj</a>: svaki ton je jednako vjerojatan, bez ikakvih pravila. I Prechtl kreće od matrice u kojoj su sve težine jednake, a tek ih pravila mijenjaju. Kod najveće napetosti on ta pravila gotovo isključuje (<a href="#lit-prechtl">Prechtl, 2016.</a>, odjeljak 3.3.1 i tablica 4.1). Za napetost $\tau$ koristimo njihovu mješavinu. Isti postupak, linearno miješanje dviju matrica element po element, koristio je Prechtl u prvoj verziji svog generatora (<a href="#lit-prechtl">Prechtl, 2016.</a>, odjeljak 3.2.1):
+          </p>
+          $$P(\tau)=(1-\tau)\,P_1+\tau\,P_2 .$$
+          <p>
+            <strong>Tvrdnja.</strong> Za svaki $\tau\in[0,1]$ matrica $P(\tau)$ je stohastička.
+          </p>
+          <p>
+            <strong>Dokaz.</strong> Elementi su nenegativni, jer su zbroj nenegativnih brojeva pomnoženih nenegativnim brojevima $1-\tau$ i $\tau$. Zbroj $i$-tog retka je
+          </p>
+          $$\sum_j p_{ij}(\tau)=(1-\tau)\sum_j (P_1)_{ij}+\tau\sum_j (P_2)_{ij}=(1-\tau)\cdot 1+\tau\cdot 1=1. \qquad\square$$
+          <p>
+            <strong>Tumačenje.</strong> Odabrati ton iz retka matrice $P(\tau)$ isto je kao da u svakom koraku s vjerojatnošću $\tau$ ton biramo slučajno, a inače po pravilima. Napetost tako melodiju postupno „pušta“ od pravila prema slučajnosti s početka seminara.
+          </p>
+          <p>
+            <strong>Ostali parametri.</strong> Tempo je $T(\tau)=60+60\,\tau$ udaraca u minuti. Jedan udarac je četvrtinka, a korak euklidskog ritma šesnaestinka, pa jedan korak traje $\tfrac{60}{4\,T(\tau)}$ sekundi. Glasnoća bubnja je $\tau$.
+          </p>
+          <!-- ovdje dolaze klizač "Napetost" i gumb za slušanje kad napišemo kod -->
+    </section>
+    <section id="implementacija"><h2>Implementacija</h2>
+      <p>
+        Cijeli rad implementiran je u JavaScriptu radi lakšeg spajanja zvučnih elemenata napravljenih u ovome radu s web-stranicom. 
+        Sadrži sve potrebne funkcije za rad, programski je jezik te je logika tijekom rada slična kao i u drugim programskim jezicima.
+      </p>
+      <p>
+        U nastavku se nalazi pregled svih ključnih funkcija u ovome radu. 
+      </p>
+    </section>
+    <section id="zadaci"><h2>Zadaci za slušatelje</h2></section>
+    <section id="ogranicenja"><h2>Ograničenja i nadogradnje</h2>
+          <p><strong>Ograničenja našeg modela.</strong></p>
+          <ul>
+            <li><strong>Nema dugoročne strukture.</strong> Lanac odlučuje samo o sljedećem tonu, pa melodija nema fraze, ponovljene teme ni završetak. To je poznata mana Markovljevih lanaca (Moorer, 1972., prema <a href="#lit-fv">Fernández i Vico, 2013.</a>).</li>
+            <li><strong>Malo podataka.</strong> Šest kratkih pjesama premalo je za lance višeg reda, koji zato prepisuju pjesme umjesto da skladaju.</li>
+            <li><strong>Samo melodija.</strong> Generiramo jedan glas u jednoj ljestvici (C-dur), bez akorda i bez pratnje.</li>
+            <li><strong>Mnogo izbora je proizvoljno.</strong> Vjerojatnosti u matrici iz pravila zadane su ručno, broj udaraca $k$ u ritmu izabrali smo sami, a vrijednosti za napetost preuzeli smo od Prechtla. Druge vrijednosti dale bi glazbu drugačijeg karaktera.</li>
+          </ul>
+          <p>
+            <strong>Moguće nadogradnje.</strong> Stanja lanca mogu biti akordi umjesto tonova, kao kod Prechtla (<a href="#lit-prechtl">Prechtl, 2016.</a>), čime se dobiva harmonija. Lancu se mogu zadati i ograničenja, na primjer da fraza završi na tonici. Učenje iz više melodija omogućilo bi lance višeg reda bez prepisivanja.
+          </p>
+          <p>
+            <strong>Drugi načini računalnog skladanja.</strong> Markovljevi lanci samo su jedna od metoda. Fernández i Vico u svom pregledu metode dijele na šest skupina (<a href="#lit-fv">Fernández i Vico, 2013.</a>):
+          </p>
+          <ul>
+            <li><strong>Gramatike:</strong> glazba se gradi pravilima prepisivanja, slično kao rečenice u jeziku.</li>
+            <li><strong>Simbolički sustavi temeljeni na znanju:</strong> pravila iz glazbene teorije zapisana izravno u program.</li>
+            <li><strong>Markovljevi lanci:</strong> pristup ovog seminara.</li>
+            <li><strong>Neuronske mreže:</strong> model uči iz velikog broja skladbi. Na njima se temelje današnji veliki modeli koji stvaraju cijele pjesme.</li>
+            <li><strong>Evolucijski algoritmi:</strong> skup melodija „evoluira“ križanjem i mutacijom, a bolje melodije preživljavaju.</li>
+            <li><strong>Samosličnost i stanični automati:</strong> glazba nastaje iz fraktalnih ili jednostavnih lokalnih pravila koja se ponavljaju.</li>
+          </ul>
+    </section>
+    <section id="ai"><h2>Alati i tehnologije</h2>
+      <h3>Jezik i tehnologije</h3>
+      <ul>
+        <li><strong>JavaScript.</strong> Sav kod (generator slučajnih brojeva, matrice prijelaza, euklidski ritam i zvuk) pisan je u JavaScriptu i izvodi se izravno u pregledniku, bez instalacije.</li>
+        <li><strong>Web Audio API.</strong> Ugrađeno sučelje preglednika za stvaranje zvuka: oscilatori, pojačala i filtri. Tonovi se unaprijed zakazuju na satu zvuka, pa sviraju točno u ritmu (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API" target="_blank" rel="noopener">dokumentacija MDN</a>).</li>
+        <li><strong>HTML i CSS.</strong> Struktura i izgled stranice.</li>
+        <li><strong>KaTeX.</strong> Prikaz matematičkih formula zapisanih u LaTeX-u (<a href="https://katex.org/" target="_blank" rel="noopener">katex.org</a>).</li>
+        <li><strong>Git i GitHub Pages.</strong> Kontrola verzija koda i objava stranice.</li>
+        <li><strong>Podaci.</strong> Melodije za učenje matrice preuzete su iz zbirke A. Moffata <em>Our Old Nursery Rhymes</em> (1911.) u formatu MusicXML s <a href="https://www.gutenberg.org/ebooks/61009" target="_blank" rel="noopener">Projecta Gutenberg</a> i pretvorene u nizove stupnjeva ljestvice C-dura.</li>
+      </ul>
+      <h3>Umjetna inteligencija</h3>
+      <p>
+        U pripremi ovoga rada korišten je alat umjetne inteligencije Claude (Anthropic, Claude Code). Pomogao je u odabiru i razradi teme, pronalasku i čitanju literature te kao tehnička pomoć. Napravio je kostur web stranice i pregledao tekst. S obzirom na kompleksnost i količinu koda, pomogao je napisati i određene dijelove koda koji dovode do konačnog zvuka, na primjer dio s Web Audio API-jem, izvoz zvuka i gumbe za generiranje zvuka. U implementaciji samih matematičkih funkcija nije pomogao već ih je samo pregledao. Alat je korišten i za objašnjavanje određene sintakse u JavaScriptu te za završni pregled implementacije i teksta. Melodije za učenje matrica bilo je potrebno pretvoriti iz notnog zapisa u nizove brojeva i to je napravio alat umjetne inteligencije jer nije ključan dio seminara, nego samo potrebni podaci.
+      </p>
+    </section>
+    <section id="literatura"><h2>Literatura</h2>
+      <ul>
+        <li id="lit-ag">Anderson, T. W. i Goodman, L. A. (1957.). Statistical inference about Markov chains. <em>Annals of Mathematical Statistics</em>, 28(1), 89–110. <a href="https://doi.org/10.1214/aoms/1177707039" target="_blank" rel="noopener">doi:10.1214/aoms/1177707039</a></li>
+        <li id="lit-demaine">Demaine, E. D., Gomez-Martin, F., Meijer, H., Rappaport, D., Taslakian, P., Toussaint, G. T., Winograd, T. i Wood, D. R. (2009.). The distance geometry of music. <em>Computational Geometry</em>, 42(5), 429–454. <a href="https://arxiv.org/abs/0705.4085" target="_blank" rel="noopener">arXiv:0705.4085</a></li>
+        <li id="lit-dev">Devroye, L. (1986.). <em>Non-Uniform Random Variate Generation.</em> Springer, New York. <a href="https://www.numerical.recipes/devroye/" target="_blank" rel="noopener">Web-izdanje</a></li>
+        <li id="lit-cmu">Donahue, C. (2026.). <em>Principles of Computer Music</em> (mrežni udžbenik), Carnegie Mellon University, odjeljci 3.1, 14.0, 14.1 i 14.5. <a href="https://www.cs.cmu.edu/~15322/book/index.html" target="_blank" rel="noopener">cs.cmu.edu/~15322/book</a></li>
+        <li id="lit-fv">Fernández, J. D. i Vico, F. (2013.). AI methods in algorithmic composition: A comprehensive survey. <em>Journal of Artificial Intelligence Research</em>, 48, 513–582. <a href="https://arxiv.org/abs/1402.0585" target="_blank" rel="noopener">arXiv:1402.0585</a></li>
+        <li id="lit-herremans">Herremans, D., Chuan, C.-H. i Chew, E. (2017.). A functional taxonomy of music generation systems. <em>ACM Computing Surveys</em>, 50(5). <a href="https://arxiv.org/abs/1812.04186" target="_blank" rel="noopener">arXiv:1812.04186</a></li>
+        <li id="lit-jm">Jurafsky, D. i Martin, J. H. (2024.). <em>Speech and Language Processing</em> (nacrt 3. izdanja), poglavlje 3: N-gram Language Models. <a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener">web.stanford.edu/~jurafsky/slp3</a></li>
+        <li id="lit-kosak">Kosak, D. (2008.). The Beat Goes On: Dynamic Music in Spore. <em>GameSpy</em>, 20. 2. 2008. <a href="https://moredarkthanshark.org/eno_int_gspy-feb08.html" target="_blank" rel="noopener">Kopija članka</a></li>
+        <li id="lit-lpw">Levin, D. A. i Peres, Y. (2017.). <em>Markov Chains and Mixing Times</em> (2. izdanje). American Mathematical Society. <a href="https://darkwing.uoregon.edu/~dlevin/MARKOV/mcmt2e.pdf" target="_blank" rel="noopener">PDF</a></li>
+        <li id="lit-moffat">Moffat, A. (ur.) (1911.). <em>Our Old Nursery Rhymes.</em> Augener, London. Project Gutenberg, e-knjiga br. 61009. <a href="https://www.gutenberg.org/ebooks/61009" target="_blank" rel="noopener">gutenberg.org/ebooks/61009</a></li>
+        <li id="lit-phillips">Phillips, W. (2021.). Pure vertical layering for game music composers (From Spyder to Sackboy: GDC 2021). <em>Game Developer</em>, 20. 10. 2021. <a href="https://www.gamedeveloper.com/game-platforms/pure-vertical-layering-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-" target="_blank" rel="noopener">gamedeveloper.com</a></li>
+        <li id="lit-prechtl">Prechtl, A. (2016.). <em>Adaptive Music Generation for Computer Games</em> (doktorska disertacija). The Open University, Milton Keynes. <a href="https://core.ac.uk/download/42536678.pdf" target="_blank" rel="noopener">PDF</a></li>
+        <li id="lit-toussaint">Toussaint, G. T. (2005.). The Euclidean algorithm generates traditional musical rhythms. U: <em>Proceedings of BRIDGES: Mathematical Connections in Art, Music and Science</em>, Banff, 47–56. <a href="https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf" target="_blank" rel="noopener">PDF</a></li>
+      </ul>
+    </section>
+
+    <!-- podaci o autoru -->
+    <footer>Sara Grgurić · Seminar (Računarstvo i matematika) · PMF-MO · Izlaganje: 11. 12. 2026.</footer>
+  </main>
+
+</div>
+
+<script src="generator.js"></script>
+<script src="melodije.js"></script>
+<script src="zvuk.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
