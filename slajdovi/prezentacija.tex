@@ -13,6 +13,13 @@
 \usepackage[most]{tcolorbox}
 \usepackage{booktabs,array,tabularx}
 \usepackage{qrcode}
+\usepackage{etoolbox}
+\usepackage{listings}
+\lstdefinestyle{kod}{basicstyle=\ttfamily\footnotesize\color{ink},keywordstyle=\color{mint}\bfseries,
+  commentstyle=\color{muted}\itshape,numbers=left,numberstyle=\tiny\color{muted},numbersep=8pt,
+  showstringspaces=false,escapeinside={(*}{*)},columns=fullflexible,keepspaces=true,
+  morekeywords={function,let,for,if,return,const},
+  backgroundcolor=\color{panel},frame=single,rulecolor=\color{line},framesep=6pt,xleftmargin=18pt,xrightmargin=4pt}
 
 % ---------- boje (iste kao na web-stranici) ----------
 \definecolor{pozadina}{HTML}{0B1218}
@@ -40,36 +47,17 @@
 \newcommand\kratkiweb{saragrguric.github.io/Racunalno-generiranje-glazbe}
 
 % ---------- dijelovi izlaganja (za traku na dnu) ----------
-\newcommand\dijelovi{1/Uvod,2/Glazba kao brojevi,3/Markovljevi lanci,4/Ritam,5/Napetost,6/Implementacija,7/Zaključak}
 
 \setbeamertemplate{frametitle}{%
-  \vspace*{.55em}%
-  {\color{mint}\fontsize{7.5}{9}\selectfont\bfseries\addfontfeature{LetterSpace=12}%
-   \ifnum\value{section}>0 DIO \thesection\enspace·\enspace\MakeUppercase{\insertsectionhead}\fi}\par
-  \vspace{.15em}%
+  \vspace*{.7em}%
   {\fontsize{19}{22}\selectfont\bfseries\insertframetitle}\par
   \vspace{-.2em}}
 
 \setbeamertemplate{footline}{%
-  \begin{tikzpicture}
-    \useasboundingbox (0,0) rectangle (\paperwidth,.75cm);
-    \pgfmathsetlengthmacro\sir{(\paperwidth-2.6cm)/7}
-    \foreach \i/\n in \dijelovi {
-      \pgfmathsetlengthmacro\x{.7cm+(\i-1)*\sir}
-      \ifnum\i=\value{section}
-        \draw[mint,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
-        \node[anchor=west,text=mint,font=\fontsize{6}{7}\selectfont\bfseries,inner sep=0] at (\x+1pt,.3cm) {\n};
-      \else
-        \ifnum\i<\value{section}
-          \draw[mint!45!pozadina,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
-        \else
-          \draw[line,line width=2.2pt] (\x+1pt,.52cm) -- ++(\sir-4pt,0);
-        \fi
-        \node[anchor=west,text=muted,font=\fontsize{6}{7}\selectfont,inner sep=0] at (\x+1pt,.3cm) {\n};
-      \fi
-    }
-    \node[anchor=east,text=muted,font=\fontsize{7}{8}\selectfont] at (\paperwidth-.6cm,.42cm) {\insertframenumber\,/\,\inserttotalframenumber};
-  \end{tikzpicture}}
+  \hspace{.6cm}\begin{minipage}[b]{.82\paperwidth}\raggedright\color{muted}\fontsize{6.5}{8}\selectfont
+  \ifx\izvorlista\empty\else Izvori: \ispisizvora\fi\end{minipage}%
+  \hfill{\color{muted}\fontsize{7}{8}\selectfont\insertframenumber\,/\,\inserttotalframenumber}\hspace{.6cm}\vspace{.35cm}%
+  \gdef\izvorlista{}}
 
 % ---------- okviri ----------
 \tcbset{base/.style={enhanced,before upper=\raggedright,colback=panel,colframe=line,boxrule=.5pt,arc=3pt,
@@ -80,29 +68,21 @@
 \newtcolorbox{kartica}[1][]{base,colback=panel,#1}
 \newcommand\kw[1]{{\color{mint}\bfseries #1}}
 \newcommand\pojam[1]{{\color{mint}\itshape #1}}
-\newcommand\izvor[1]{{\scriptsize\color{muted}(#1)}}
+\newcommand\izvorlista{}
+\newcommand\izvor[1]{\unskip\ifinlist{#1}{\izvorlista}{}{\listgadd{\izvorlista}{#1}}}
+\newcommand\ispisizvora{\def\sep{\def\sep{; }}\renewcommand*{\do}[1]{\sep##1}\dolistloop{\izvorlista}}
 \newcommand\kraj{\hfill$\square$}
 
 % gumb koji vodi na odgovarajući dio web-stranice
 \newcommand\poslusaj[2]{\href{\web\##1}{\tikz[baseline=(b.base)]{\node[fill=mint,rounded corners=8pt,inner xsep=9pt,inner ysep=4.5pt,font=\small\bfseries,text=pozadina](b){\hspace{10pt}#2}; \fill[pozadina] ([xshift=9pt,yshift=-3.2pt]b.west) -- ++(0,6.4pt) -- ++(5.6pt,-3.2pt) -- cycle;}}}
 
 % razdjelni slajd za početak dijela
-\newcommand\dio[2]{%
+\newcommand\dio{%
 \begin{frame}[plain]
   \begin{tikzpicture}[remember picture,overlay]
     \fill[pozadina] (current page.south west) rectangle (current page.north east);
-    \node[anchor=west,text=mint!18!pozadina,font=\fontsize{150}{150}\selectfont\bfseries] at ([xshift=.6cm,yshift=.3cm]current page.west) {0\thesection};
-    \node[anchor=west,text=mint,font=\fontsize{9}{10}\selectfont\bfseries\addfontfeature{LetterSpace=15}] at ([xshift=1.6cm,yshift=1.25cm]current page.west) {DIO \thesection\ OD 7};
-    \node[anchor=west,text=ink,font=\fontsize{30}{34}\selectfont\bfseries] at ([xshift=1.6cm,yshift=.3cm]current page.west) {\insertsectionhead};
-    \node[anchor=north west,text=muted,font=\large,text width=11cm] at ([xshift=1.6cm,yshift=-.45cm]current page.west) {#1};
-    \foreach \i/\n in \dijelovi {
-      \pgfmathsetmacro\y{2.9-(\i-1)*.42}
-      \ifnum\i=\value{section}
-        \node[anchor=east,text=mint,font=\scriptsize\bfseries,text height=1.6ex,text depth=.4ex] at ([xshift=-1cm,yshift=\y cm]current page.east) {\n\enspace\tikz\fill[mint] (0,0) circle (2.4pt);};
-      \else
-        \node[anchor=east,text=muted!70,font=\scriptsize,text height=1.6ex,text depth=.4ex] at ([xshift=-1cm,yshift=\y cm]current page.east) {\n\enspace\tikz\draw[muted!70] (0,0) circle (2.4pt);};
-      \fi
-    }
+    \fill[mint] ([xshift=1.6cm,yshift=.95cm]current page.west) rectangle ++(1.4cm,.09cm);
+    \node[anchor=west,text=ink,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=1.5cm,yshift=.1cm]current page.west) {\insertsectionhead};
   \end{tikzpicture}
 \end{frame}}
 
@@ -128,73 +108,56 @@
 \begin{frame}[plain]
   \begin{tikzpicture}[remember picture,overlay]
     \fill[pozadina] (current page.south west) rectangle (current page.north east);
-    % ukrasni euklidski krug E(5,8) desno
-    \begin{scope}[shift={([xshift=-2.6cm,yshift=.2cm]current page.east)},scale=1.75]
-      \draw[line,thick] (0,0) circle (1);
-      \foreach \j in {0,...,7}{\pgfmathtruncatemacro\r{mod(\j*5,8)}
-        \ifnum\r<5 \fill[mint] ({90-45*\j}:1) circle (2.2pt); \else \draw[muted] ({90-45*\j}:1) circle (1.6pt); \fi}
-      \draw[mint,thick] (90:1)--(0:1)--(-90:1)--(-135:1)--(135:1)--cycle;
-      \fill[mint,opacity=.12] (90:1)--(0:1)--(-90:1)--(-135:1)--(135:1)--cycle;
-    \end{scope}
   \end{tikzpicture}
   \vspace*{1.2cm}
   {\color{mint}\fontsize{9}{10}\selectfont\bfseries\addfontfeature{LetterSpace=15}SEMINAR · RAČUNARSTVO I MATEMATIKA}\par\vspace{.5em}
   {\fontsize{32}{36}\selectfont\bfseries Računalno\\[.1em] generiranje glazbe}\par\vspace{.6em}
   {\large\color{muted} Kako računalo može skladati?}\par\vspace{1.6cm}
   {\bfseries Sara Grgurić}\par
-  {\small\color{muted} PMF -- Matematički odsjek \enspace·\enspace 11. 12. 2026.}\par\vspace{.6em}
-  {\small\href{\web}{\kratkiweb}}
+  {\small\color{muted} PMF -- Matematički odsjek \enspace·\enspace 11. 12. 2026.}
 \end{frame}
 
-% ================= PLAN =================
-\begin{frame}{Plan izlaganja}
-  \vspace{.4em}
-  \begin{tikzpicture}[x=1cm,y=1cm]
-    \foreach \i/\n/\o in {1/Uvod/što radim i zašto,2/Glazba kao brojevi/{ton, frekvencija, stupanj},3/Markovljevi lanci/od slučajnih tonova do lanca,4/Ritam/euklidski ritmovi,5/Napetost/glazba koja prati igru,6/Implementacija/od broja do zvuka,7/Zaključak/ograničenja i literatura}{
-      \pgfmathsetmacro\x{mod(\i-1,4)*3.6}
-      \pgfmathsetmacro\y{-floor((\i-1)/4)*2.55}
-      \draw[line,fill=panel,rounded corners=4pt] (\x,\y) rectangle ++(3.35,-2.25);
-      \node[anchor=north west,text=mint,font=\fontsize{22}{22}\selectfont\bfseries] at (\x+.15,\y-.1) {0\i};
-      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=3cm] at (\x+.18,\y-.95) {\n};
-      \node[anchor=north west,text=muted,font=\scriptsize,text width=3cm] at (\x+.18,\y-1.62) {\o};
-    }
-    \node[anchor=north west,text width=3.2cm,font=\scriptsize,text=muted] at (10.95,-2.65) {Svaki stupanj generatora može se poslušati na web-stranici:\\[.4em] \poslusaj{uvod}{Web-stranica}};
-  \end{tikzpicture}
-\end{frame}
 
 % =====================================================
 \section{Uvod}
-\dio{Što radim, koje su mogućnosti i zašto sam odabrala ovaj put.}
 
-\begin{frame}{Gdje treba glazba koja se ne ponavlja?}
+\begin{frame}{Zašto bi računalo skladalo glazbu?}
+  \vspace{.4em}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{.32\textwidth}
-      \begin{kartica}[equal height group=u1]
-        \kw{Videoigre}\par\smallskip
-        Igrač satima luta svijetom, a snimljena glazba se počne ponavljati.\par\smallskip \izvor{Kosak, 2008.}
-      \end{kartica}
+    \begin{column}{.36\textwidth}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \draw[line,fill=panel,rounded corners=4pt] (0,0) rectangle (4.9,-1.45);
+        \node[anchor=north west,text=muted,font=\scriptsize\bfseries] at (.15,-.12) {SNIMLJENA GLAZBA};
+        \node[anchor=north west,text=ink,font=\small,text width=4.6cm] at (.15,-.5) {svaki put zvuči isto i prije ili kasnije dosadi};
+        \draw[-{Stealth[length=7pt]},mint,thick] (2.45,-1.55) -- (2.45,-2.0);
+        \draw[mint,fill=panel,rounded corners=4pt] (0,-2.1) rectangle (4.9,-5.05);
+        \node[anchor=north west,text=mint,font=\scriptsize\bfseries] at (.15,-2.22) {GLAZBA IZ ALGORITMA};
+        \foreach \t[count=\i] in {koju još nismo čuli,koja se ne ponavlja,koja prati zbivanja,koja traje koliko treba}{
+          \fill[mint] (.3,-2.42-\i*.56) circle (2pt);
+          \node[anchor=west,text=ink,font=\small] at (.45,-2.42-\i*.56) {\t};
+        }
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{.32\textwidth}
-      \begin{kartica}[equal height group=u1]
-        \kw{Glazba koja prati igru}\par\smallskip
-        Smiri se dok igrač istražuje, a ubrza kad se približi opasnost.\par\smallskip \izvor{Prechtl, 2016.}
-      \end{kartica}
-    \end{column}
-    \begin{column}{.32\textwidth}
-      \begin{kartica}[equal height group=u1]
-        \kw{Ambijentalna glazba}\par\smallskip
-        Glazba za opuštanje ili koncentraciju koja traje satima.
-      \end{kartica}
+    \begin{column}{.6\textwidth}
+      {\small\color{muted}Gdje se koristi:}\par\vspace{.35em}
+      \begin{tikzpicture}[x=1cm,y=1cm]
+        \foreach \i/\n/\o in {
+          0/Videoigre/igrač satima luta svijetom,
+          1/Glazba koja prati igru/smiri se ili ubrza s opasnošću,
+          2/Ambijentalna glazba/za opuštanje ili koncentraciju,
+          3/Ideje za skladatelje/sirov materijal za nove skladbe,
+          4/Improvizacija/računalo odgovara glazbeniku,
+          5/Umjetničke instalacije/glazba koja se stalno mijenja}{
+          \pgfmathsetmacro\x{mod(\i,2)*4.3}
+          \pgfmathsetmacro\y{-floor(\i/2)*1.62}
+          \draw[line,fill=panel,rounded corners=4pt] (\x,\y) rectangle ++(4.1,-1.48);
+          \fill[mint,rounded corners=1pt] (\x,\y-.12) rectangle ++(.07,-1.24);
+          \node[anchor=north west,text=ink,font=\small\bfseries] at (\x+.22,\y-.17) {\n};
+          \node[anchor=north west,text=muted,font=\scriptsize,text width=3.75cm] at (\x+.22,\y-.65) {\o};
+        }
+      \end{tikzpicture}
     \end{column}
   \end{columns}
-  \vspace{.5em}
-  \begin{tm}
-    \begin{tabularx}{\linewidth}{@{}>{\color{mint}\itshape}l >{\raggedright\arraybackslash}X@{}}
-      algoritamska kompozicija & skladanje automatizirano računalnim postupcima\\[2pt]
-      generativna glazba & algoritam svira uživo i glazba se neprestano mijenja\\[2pt]
-      adaptivna glazba & glazba se prilagođava igraču ili okolini \hfill\izvor{Fernández i Vico, 2013.}
-    \end{tabularx}
-  \end{tm}
 \end{frame}
 
 \begin{frame}{Kratka povijest}
@@ -221,7 +184,7 @@
   \end{tikzpicture}
   \vspace{.3em}
   \begin{tm}
-    Zbroj dviju kockica najčešće je 7, pa se neki taktovi čuju mnogo češće od drugih: \kw{slučaj s vjerojatnostima} prisutan je od samog početka.\hfill\izvor{Herremans i sur., 2017.; Fernández i Vico, 2013.}
+    Zbroj dviju kockica najčešće je 7, pa se neki taktovi čuju mnogo češće od drugih: \kw{slučaj s vjerojatnostima} prisutan je od samog početka.\hfill\izvor{Herremans i sur. (2017.)}\izvor{Fernández i Vico (2013.)}
   \end{tm}
 \end{frame}
 
@@ -241,47 +204,41 @@
       \end{kartica}
     \end{column}
   \end{columns}
-  \vspace{1em}
-  {\small\color{muted} Šest skupina metoda računalnog skladanja \izvor{Fernández i Vico, 2013.}:}\par\vspace{.5em}
-  \begin{tikzpicture}[every node/.style={draw=line,fill=panel,rounded corners=10pt,inner xsep=8pt,inner ysep=5pt,font=\small,text=ink}]
-    \node (a) {gramatike};
-    \node[right=4pt of a] (b) {sustavi temeljeni na znanju};
-    \node[right=4pt of b,fill=mint,draw=mint,text=pozadina,font=\small\bfseries] (c) {Markovljevi lanci};
-    \node[below=6pt of a.south west,anchor=north west] (d) {neuronske mreže};
-    \node[right=4pt of d] (e) {evolucijski algoritmi};
-    \node[right=4pt of e] (f) {samosličnost i stanični automati};
-  \end{tikzpicture}
+  \vspace{.8em}
+  \begin{tm}
+    \begin{tabularx}{\linewidth}{@{}>{\color{mint}\itshape}l >{\raggedright\arraybackslash}X@{}}
+      algoritamska kompozicija & skladanje djelomično ili potpuno automatizirano formalnim, računalnim postupcima\\[3pt]
+      generativna glazba & algoritam svira uživo i glazba se neprestano mijenja\\[3pt]
+      adaptivna glazba & glazba se prilagođava igraču ili okolini (zove se i proceduralna)
+    \end{tabularx}
+  \end{tm}\izvor{Fernández i Vico (2013.)}
 \end{frame}
 
 \begin{frame}{Moj put kroz seminar}
-  \vspace{.1em}
+  \vspace{1em}
   \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[line,thick] (1.15,0) -- (12.9,0);
     \foreach \i/\n/\o in {
       1/Slučajni tonovi/svaki ton jednako vjerojatan,
-      2/Lanac iz pravila/sljedeći ton ovisi o trenutnom,
-      3/Lanac iz melodija/vjerojatnosti iz šest pjesama,
+      2/Lanac iz melodija/vjerojatnosti iz šest pjesama,
+      3/Lanac iz pravila/vjerojatnosti zadane ručno,
       4/Lanci višeg reda/pamti više tonova unatrag,
       5/Euklidski ritam/kada ton svira,
       6/Napetost/glazba prati igru}{
-      \pgfmathsetmacro\x{(\i-1)*2.33}
-      \pgfmathsetmacro\h{.7+(\i-1)*.14}
-      \fill[mint!\the\numexpr 20+\i*12\relax!pozadina,rounded corners=2pt] (\x,0) rectangle ++(2.15,\h);
-      \node[text=mint,font=\fontsize{18}{18}\selectfont\bfseries,anchor=south west] at (\x,\h+.05) {\i};
-      \draw[line,fill=panel,rounded corners=4pt] (\x,-.15) rectangle ++(2.15,-1.85);
-      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=1.95cm] at (\x+.08,-.22) {\n};
-      \node[anchor=north west,text=muted,font=\scriptsize,text width=1.95cm] at (\x+.08,-.95) {\o};
+      \pgfmathsetmacro\x{1.15+(\i-1)*2.35}
+      \node[circle,draw=mint,fill=pozadina,thick,minimum size=.62cm,font=\small\bfseries,text=mint] at (\x,0) {\i};
+      \node[anchor=north,text=ink,font=\small\bfseries,text width=2.2cm,align=center] at (\x,-.5) {\n};
+      \node[anchor=north,text=muted,font=\scriptsize,text width=2.2cm,align=center] at (\x,-1.42) {\o};
     }
-    \draw[-{Stealth[length=7pt]},mint,thick] (0,-2.25) -- node[below,font=\scriptsize,text=muted]{svaki korak popravlja ono što prethodnom nedostaje} (13.8,-2.1);
   \end{tikzpicture}
   \vfill
   \begin{tm}
-    \kw{Zašto Markovljevi lanci?}\enspace najpoznatija metoda skladanja u vjerojatnostima \enspace·\enspace jasna matematika \enspace·\enspace malo podataka \enspace·\enspace radi u pregledniku
+    \kw{Zašto Markovljevi lanci?}\enspace najpoznatija metoda skladanja u vjerojatnostima, jasna matematika i malo potrebnih podataka
   \end{tm}
 \end{frame}
 
 % =====================================================
 \section{Glazba kao brojevi}
-\dio{Kako računalu objasniti što je ton.}
 
 \begin{frame}{Ton je broj}
   \begin{columns}[c,onlytextwidth]
@@ -295,7 +252,7 @@
       \end{itemize}
       \medskip
       Za sviranje tona dovoljni su \kw{frekvencija i trajanje}. Ostalo radi \pojam{Web Audio API}.\par
-      \izvor{Donahue, 2026., 3.1}
+      \izvor{Donahue (2026.)}
     \end{column}
     \begin{column}{.47\textwidth}
       \begin{tikzpicture}[x=1cm,y=1cm]
@@ -336,67 +293,65 @@
 
 % =====================================================
 \section{Markovljevi lanci}
-\dio{Od sasvim slučajnih tonova do lanca naučenog iz melodija.}
+\dio
 
 \begin{frame}{Prvi pokušaj: sasvim slučajno}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{.56\textwidth}
-      \small
-      Tonovi $X_1,X_2,\dots$ su nezavisni i jednoliko raspoređeni:
-      \[ P(X_t=k)=\tfrac1n,\qquad k=0,\dots,n-1. \]
-      Takav niz slučajnih varijabli je \pojam{stohastički proces} \izvor{Donahue, 2026., 14.0}.\par\medskip
-      Mjera „besciljnosti“: \kw{skok} $|X_{t+1}-X_t|$.\vspace{-.3em}
-      \begin{tm}
-        \kw{Tvrdnja.} Ako su $X$ i $Y$ nezavisni i jednoliko raspoređeni na $\{0,\dots,n-1\}$, onda je
-        \[ E|X-Y|=\frac{n^2-1}{3n}. \]
-      \end{tm}
-    \end{column}
-    \begin{column}{.4\textwidth}
-      \centering\small Prosječni skok (u stupnjevima)\par\vspace{.5em}
-      \begin{tikzpicture}[x=1cm,y=.5cm]
-        \fill[amber] (0,0) rectangle (1.3,3.97); \node[above,font=\small\bfseries] at (.65,3.97) {3,97};
-        \fill[mint] (2,0) rectangle (3.3,1.2); \node[above,font=\small\bfseries] at (2.65,1.2) {$\approx$1,2};
-        \draw[line] (-.3,0) -- (3.6,0);
-        \node[below,font=\scriptsize,text=muted,align=center] at (.65,0) {slučajno\\$n=12$};
-        \node[below,font=\scriptsize,text=muted,align=center] at (2.65,0) {dječje\\pjesme};
-      \end{tikzpicture}\par\vspace{.4em}
-      {\scriptsize\color{muted}$n=12$: $\tfrac{143}{36}\approx 3{,}97$, više od tri puta više nego u pravim melodijama}\par\bigskip
-      \poslusaj{slucajno}{Poslušaj slučajne tonove}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Skica dokaza i što nedostaje}
-  \begin{dokaz}
-    \kw{Dokaz.} Svaki od $n^2$ parova $(i,j)$ ima vjerojatnost $1/n^2$. Za $d\ge1$ ima $n-d$ parova s $j=i+d$ i isto toliko s $j=i-d$:
-    \vspace{-.4em}\[ P(|X-Y|=d)=\frac{2(n-d)}{n^2},\qquad d=1,\dots,n-1. \]\vspace{-1.4em}
-    \begin{align*} E|X-Y|&=\sum_{d=1}^{n-1} d\cdot\frac{2(n-d)}{n^2}
-      =\frac{2}{n^2}\Bigl(n\sum_{d=1}^{n-1}d-\sum_{d=1}^{n-1}d^2\Bigr)\\
-      &=\frac{2}{n^2}\cdot\frac{n(n-1)(n+1)}{6}=\frac{n^2-1}{3n}. \qquad\square \end{align*}\vspace{-.8em}
-  \end{dokaz}
-  \begin{tm}
-    \kw{Što nedostaje?}\enspace Nema tonike kojoj se melodija vraća i nema veze: sljedeći ton treba \emph{ovisiti} o trenutnom.
-  \end{tm}
-\end{frame}
-
-\begin{frame}{Drugi pokušaj: Markovljev lanac}
-  \begin{tm}
-    \kw{Definicija} \izvor{Levin i Peres, 2017., 1.1; Donahue, 2026., 14.1}\kw{.}
-    Niz $X_0,X_1,\dots$ s vrijednostima u $\{0,\dots,n-1\}$ je \pojam{Markovljev lanac} s matricom prijelaza $P=(p_{ij})$ ako
-    \[ P(X_{t+1}=j\mid X_t=i,\,X_{t-1}=x_{t-1},\dots,X_0=x_0)=P(X_{t+1}=j\mid X_t=i)=p_{ij}. \]
-  \end{tm}
-  \begin{columns}[T,onlytextwidth]
+  \vspace{.5em}
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{.5\textwidth}
-      \small
-      \begin{itemize}
-        \item \pojam{Markovljevo svojstvo}: sljedeći ton ovisi samo o trenutnom
-        \item matrica je \pojam{stohastička}: $p_{ij}\ge 0$, $\sum_j p_{ij}=1$
-        \item vjerojatnost niza je umnožak prijelaza: $P(\text{C}\to\text{E}\to\text{G})=0{,}5\cdot0{,}4=0{,}2$
-      \end{itemize}
+      Tonovi $X_1,X_2,\dots$ su nezavisni i jednoliko raspoređeni na $n$ stanja:
+      \[ P(X_t=k)=\frac1n,\qquad k=0,\dots,n-1. \]
+      Svaki ton je jednako vjerojatan, bez obzira na to koji je bio prije.
     \end{column}
     \begin{column}{.46\textwidth}
       \centering
-      \begin{tikzpicture}[>={Stealth[length=5pt]},font=\scriptsize,
+      \poslusaj{slucajno}{Poslušaj slučajne tonove}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{tm}
+    \kw{Što nedostaje?}\enspace Tonovi previše skaču, nema tonike kojoj se melodija vraća i sljedeći ton ne ovisi o prethodnom.
+  \end{tm}
+  \vspace{.6em}
+\end{frame}
+
+
+
+\begin{frame}{Drugi pokušaj: Markovljev lanac}
+  \vspace{.3em}
+  \begin{tm}
+    \kw{Definicija.}\izvor{Levin i Peres (2017.)}\izvor{Donahue (2026.)}
+    Niz $X_0,X_1,\dots$ s vrijednostima u $\{0,\dots,n-1\}$ je \pojam{Markovljev lanac} s matricom prijelaza $P=(p_{ij})$ ako
+    \[ P(X_{t+1}=j\mid X_t=i,\,X_{t-1}=x_{t-1},\dots,X_0=x_0)=P(X_{t+1}=j\mid X_t=i)=p_{ij}. \]
+  \end{tm}
+  \vspace{.4em}
+  \begin{itemize}
+    \item \pojam{Markovljevo svojstvo}: sljedeći ton ovisi samo o trenutnom
+    \item $p_{ij}$ je vjerojatnost da iza tona $i$ dođe ton $j$
+    \item matrica je \pojam{stohastička}: \;$p_{ij}\ge 0$, \;$\sum_j p_{ij}=1$ \;(svaki redak je razdioba)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Primjer: lanac s tri tona}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.42\textwidth}
+      \centering
+      \[ P=\;\begin{array}{c|ccc}
+        & \text{C} & \text{E} & \text{G}\\\hline
+        \text{C} & 0{,}2 & \mathbf{0{,}5} & 0{,}3\\
+        \text{E} & 0{,}3 & 0{,}3 & \mathbf{0{,}4}\\
+        \text{G} & 0{,}6 & 0{,}2 & 0{,}2
+      \end{array} \]
+      \vspace{.4em}
+      {\small redak = trenutni ton, \;stupac = sljedeći ton}\par\bigskip
+      \begin{tm}
+        Vjerojatnost niza je umnožak prijelaza:
+        \[ P(\text{C}\to\text{E}\to\text{G})=0{,}5\cdot0{,}4=0{,}2 \]
+      \end{tm}
+    \end{column}
+    \begin{column}{.54\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.2,>={Stealth[length=5pt]},font=\scriptsize,
           st/.style={circle,draw=mint,fill=panel,thick,minimum size=.8cm,font=\small\bfseries,text=ink},
           e/.style={->,muted,thick},l/.style={text=ink,fill=pozadina,inner sep=1pt}]
         \node[st] (C) at (0,0) {C};
@@ -418,7 +373,7 @@
 
 \begin{frame}{Kako se bira sljedeći ton?}
   \small
-  \vspace{-.3em}Računalo zna dati samo $u$ jednoliko na $[0,1)$. Izračunamo kumulativne zbrojeve $S_j=p_{i0}+\dots+p_{ij}$ i uzmemo najmanji $j$ za koji je $u<S_j$: to je \pojam{inverzna transformacija} \izvor{Devroye, 1986., III.2}.
+  \vspace{-.3em}Računalo zna dati samo $u$ jednoliko na $[0,1)$. Izračunamo kumulativne zbrojeve $S_j=p_{i0}+\dots+p_{ij}$ i uzmemo najmanji $j$ za koji je $u<S_j$: to je \pojam{inverzna transformacija} \izvor{Devroye (1986.)}.
   \begin{center}
   \begin{tikzpicture}[x=11cm,y=1cm]
     \fill[mint!85!pozadina] (0,0) rectangle (.5,.7); \node[text=pozadina,font=\bfseries] at (.25,.35) {C \enspace 0,5};
@@ -435,6 +390,95 @@
     \begin{column}{.55\textwidth}
       \begin{dokaz}[equal height group=u4]\kw{Dokaz.} Za jednoliki $u$ je $P(a\le u<b)=b-a$, pa je
         $P(\text{izabran } j)=S_j-S_{j-1}=p_{ij}$. \kraj\end{dokaz}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Od formule do koda}
+  \small Ista inverzna transformacija u \texttt{generator.js}: zbrajamo redak dok kumulativni zbroj ne prijeđe $u$.\par\medskip
+\begin{lstlisting}[style=kod]
+function odaberiSljedeceStanje(redakMatrice, u) {
+    let zbroj = 0;
+    for (let i = 0; i < redakMatrice.length; i++) {
+        zbroj += redakMatrice[i];
+        if (u < zbroj) {
+            return i;
+        }
+    }
+    return redakMatrice.length - 1; (*\color{muted}\itshape // u slučaju da u >= zbroj svih elemenata*)
+}
+\end{lstlisting}
+  \vspace{.3em}
+  {\footnotesize\color{muted}Zadnji redak je zaštita: zbog zaokruživanja zbroj retka može biti $0{,}9999\ldots$ umjesto 1.}
+\end{frame}
+
+\begin{frame}{Zadatak 1}
+  \vspace{.4em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.36\textwidth}
+      \centering
+      \[ P=\;\begin{array}{c|ccc}
+        & \text{C} & \text{E} & \text{G}\\\hline
+        \text{C} & 0{,}2 & 0{,}5 & 0{,}3\\
+        \text{E} & 0{,}3 & 0{,}3 & 0{,}4\\
+        \text{G} & 0{,}6 & 0{,}2 & 0{,}2
+      \end{array} \]
+    \end{column}
+    \begin{column}{.6\textwidth}
+      \begin{tm}
+        \begin{enumerate}
+          \item Kolika je vjerojatnost niza C $\to$ E $\to$ G $\to$ C?
+          \item Trenutni ton je G, a računalo izvuče $u=0{,}7$. Koji je sljedeći ton?
+        \end{enumerate}
+      \end{tm}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Matrica naučena iz melodija}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \small
+      \kw{Podaci:} šest dječjih pjesama iz zbirke \emph{Our Old Nursery Rhymes} \izvor{Moffat (1911.)}, prebačenih u C-dur i zapisanih kao stupnjevi.\par\medskip
+      $n_{ij}$ = koliko puta iza tona $i$ dolazi ton $j$, \;$n_i=\sum_j n_{ij}$:
+      \begin{tm}
+        \[ \hat p_{ij}=\frac{n_{ij}}{n_i} \]
+      \end{tm}
+    \end{column}
+    \begin{column}{.45\textwidth}
+      \small
+      \kw{Primjer} \izvor{Donahue (2026.)}: \emph{Blistaj, blistaj}\par\vspace{.4em}
+      \begin{tikzpicture}[x=.62cm]
+        \foreach \t[count=\i] in {C,C,G,G,A,A,G}{\node[draw=mint,fill=panel,rounded corners=2pt,minimum size=.5cm,font=\small\bfseries] at (\i,0) {\t};}
+      \end{tikzpicture}\par\vspace{.6em}
+      Prijelazi: C$\to$C, C$\to$G, G$\to$G, G$\to$A, A$\to$A, A$\to$G, pa je
+      \[ \hat p_{\text{CC}}=\hat p_{\text{CG}}=\hat p_{\text{GG}}=\hat p_{\text{GA}}=\hat p_{\text{AA}}=\hat p_{\text{AG}}=\tfrac12. \]
+      \par\bigskip
+      {\scriptsize\color{muted} Pjesme: Mary had a little lamb, Twinkle twinkle little star, Yankee Doodle, Here we go round the mulberry bush, Three blind mice, Jack and Jill.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Je li brojanje najbolja procjena?}
+  \small
+  \pojam{Vjerodostojnost} (engl. \emph{likelihood}): vjerojatnost da lanac s matricom $P$ odsvira baš opaženu melodiju,
+  \[ L(P)=p_{x_0x_1}\,p_{x_1x_2}\cdots p_{x_{N-1}x_N}=\prod_{i,j}p_{ij}^{\,n_{ij}}. \]
+  \begin{tm}
+    \kw{Teorem} \izvor{Anderson i Goodman (1957.)}\kw{.} Među svim stohastičkim matricama $P$ vjerodostojnost $L(P)$ je najveća za
+    $\hat p_{ij}=n_{ij}/n_i$ \;(za svaki ton $i$ s $n_i>0$).
+  \end{tm}
+  \vspace{.3em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \kw{Malo podataka:} neviđeni prijelaz dobije vjerojatnost 0. Zato izglađujemo:
+      \[ \hat p_{ij}=\frac{n_{ij}+\alpha}{n_i+n\alpha},\qquad \alpha=0{,}01 \]
+      \izvor{Jurafsky i Martin (2024.)}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      \centering
+      \poslusaj{naucena}{Poslušaj naučeni lanac}
     \end{column}
   \end{columns}
 \end{frame}
@@ -639,7 +683,7 @@
     \end{column}
     \begin{column}{.47\textwidth}
       \small
-      Donahue je vjerojatnosti zadao \kw{ručno}, za 12 tonova od C4 do G5 \izvor{Donahue, 2026., 14.1}:
+      Donahue je vjerojatnosti zadao \kw{ručno}, za 12 tonova od C4 do G5 \izvor{Donahue (2026.)}:
       \begin{itemize}
         \item \kw{Blizina:} najčešće susjedni ton
         \item \kw{Mali skokovi:} velikih skokova gotovo nema
@@ -652,115 +696,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Što se događa kad lanac svira dugo?}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{.45\textwidth}
-      \small
-      \begin{tm}
-        Razdioba $\pi$ je \pojam{stacionarna} ako je
-        \[ \pi P=\pi,\qquad \pi_i\ge0,\quad \textstyle\sum_i\pi_i=1. \]
-      \end{tm}
-      Ako se iz svakog tona može doći u svaki drugi i lanac nije periodičan, $\pi$ postoji, jedinstvena je i lanac joj se približava iz bilo kojeg početka.\par
-      \izvor{Levin i Peres, 2017., prop. 1.14, kor. 1.17, tm. 4.9}
-      \medskip
-      \begin{itemize}
-        \item tonovi C, E, G: \kw{oko 59\,\%} vremena
-        \item prosječni skok: \kw{oko 1,4} (slučajno: 3,97)
-      \end{itemize}
-    \end{column}
-    \begin{column}{.52\textwidth}
-      \centering\small Stacionarna razdioba Donahueova lanca\par\vspace{.6em}
-\begin{tikzpicture}[x=.62cm,y=11cm,font=\scriptsize]
-\fill[mint] (0.15,0) rectangle (0.85,0.0409731);
-\node[text=muted,below] at (0.5,0) {C4};
-\node[text=ink,above,font=\tiny] at (0.5,0.0409731) {4\,\%};
-\fill[muted!60] (1.15,0) rectangle (1.85,0.0531079);
-\node[text=muted,below] at (1.5,0) {D4};
-\node[text=ink,above,font=\tiny] at (1.5,0.0531079) {5\,\%};
-\fill[mint] (2.15,0) rectangle (2.85,0.0986496);
-\node[text=muted,below] at (2.5,0) {E4};
-\node[text=ink,above,font=\tiny] at (2.5,0.0986496) {10\,\%};
-\fill[muted!60] (3.15,0) rectangle (3.85,0.0712383);
-\node[text=muted,below] at (3.5,0) {F4};
-\node[text=ink,above,font=\tiny] at (3.5,0.0712383) {7\,\%};
-\fill[mint] (4.15,0) rectangle (4.85,0.147476);
-\node[text=muted,below] at (4.5,0) {G4};
-\node[text=ink,above,font=\tiny] at (4.5,0.147476) {15\,\%};
-\fill[muted!60] (5.15,0) rectangle (5.85,0.0683737);
-\node[text=muted,below] at (5.5,0) {A4};
-\node[text=ink,above,font=\tiny] at (5.5,0.0683737) {7\,\%};
-\fill[muted!60] (6.15,0) rectangle (6.85,0.0850344);
-\node[text=muted,below] at (6.5,0) {H4};
-\node[text=ink,above,font=\tiny] at (6.5,0.0850344) {9\,\%};
-\fill[mint] (7.15,0) rectangle (7.85,0.184769);
-\node[text=muted,below] at (7.5,0) {C5};
-\node[text=ink,above,font=\tiny] at (7.5,0.184769) {18\,\%};
-\fill[muted!60] (8.15,0) rectangle (8.85,0.0909167);
-\node[text=muted,below] at (8.5,0) {D5};
-\node[text=ink,above,font=\tiny] at (8.5,0.0909167) {9\,\%};
-\fill[mint] (9.15,0) rectangle (9.85,0.089092);
-\node[text=muted,below] at (9.5,0) {E5};
-\node[text=ink,above,font=\tiny] at (9.5,0.089092) {9\,\%};
-\fill[muted!60] (10.15,0) rectangle (10.85,0.0437923);
-\node[text=muted,below] at (10.5,0) {F5};
-\node[text=ink,above,font=\tiny] at (10.5,0.0437923) {4\,\%};
-\fill[mint] (11.15,0) rectangle (11.85,0.0265769);
-\node[text=muted,below] at (11.5,0) {G5};
-\node[text=ink,above,font=\tiny] at (11.5,0.0265769) {3\,\%};
-\draw[line] (0,0) -- (12,0);
-\end{tikzpicture}
-      \par\vspace{.2em}{\scriptsize\color{mint}$\blacksquare$\,\color{muted} tonovi toničnog akorda (C, E, G)}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Treći pokušaj: matrica naučena iz melodija}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{.52\textwidth}
-      \small
-      \kw{Podaci:} šest dječjih pjesama iz zbirke \emph{Our Old Nursery Rhymes} \izvor{Moffat, 1911.}, prebačenih u C-dur i zapisanih kao stupnjevi.\par\medskip
-      $n_{ij}$ = koliko puta iza tona $i$ dolazi ton $j$, \;$n_i=\sum_j n_{ij}$:
-      \begin{tm}
-        \[ \hat p_{ij}=\frac{n_{ij}}{n_i} \]
-      \end{tm}
-    \end{column}
-    \begin{column}{.45\textwidth}
-      \small
-      \kw{Primjer} \izvor{Donahue, 2026., 14.1}: \emph{Blistaj, blistaj}\par\vspace{.4em}
-      \begin{tikzpicture}[x=.62cm]
-        \foreach \t[count=\i] in {C,C,G,G,A,A,G}{\node[draw=mint,fill=panel,rounded corners=2pt,minimum size=.5cm,font=\small\bfseries] at (\i,0) {\t};}
-      \end{tikzpicture}\par\vspace{.6em}
-      Prijelazi: C$\to$C, C$\to$G, G$\to$G, G$\to$A, A$\to$A, A$\to$G, pa je
-      \[ \hat p_{\text{CC}}=\hat p_{\text{CG}}=\hat p_{\text{GG}}=\hat p_{\text{GA}}=\hat p_{\text{AA}}=\hat p_{\text{AG}}=\tfrac12. \]
-      \par\bigskip
-      {\scriptsize\color{muted} Pjesme: Mary had a little lamb, Twinkle twinkle little star, Yankee Doodle, Here we go round the mulberry bush, Three blind mice, Jack and Jill.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Je li brojanje najbolja procjena?}
-  \small
-  \pojam{Vjerodostojnost} (engl. \emph{likelihood}): vjerojatnost da lanac s matricom $P$ odsvira baš opaženu melodiju,
-  \[ L(P)=p_{x_0x_1}\,p_{x_1x_2}\cdots p_{x_{N-1}x_N}=\prod_{i,j}p_{ij}^{\,n_{ij}}. \]
-  \begin{tm}
-    \kw{Teorem} \izvor{Anderson i Goodman, 1957.}\kw{.} Među svim stohastičkim matricama $P$ vjerodostojnost $L(P)$ je najveća za
-    $\hat p_{ij}=n_{ij}/n_i$ \;(za svaki ton $i$ s $n_i>0$).
-  \end{tm}
-  \vspace{.3em}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.62\textwidth}
-      \kw{Malo podataka:} neviđeni prijelaz dobije vjerojatnost 0. Zato izglađujemo:
-      \[ \hat p_{ij}=\frac{n_{ij}+\alpha}{n_i+n\alpha},\qquad \alpha=0{,}01 \]
-      \izvor{Jurafsky i Martin, 2024., 3.6.1 i 3.6.2}
-    \end{column}
-    \begin{column}{.34\textwidth}
-      \centering
-      \poslusaj{naucena}{Poslušaj naučeni lanac}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Lanci višeg reda}
+\begin{frame}{Treći pokušaj: lanci višeg reda}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.55\textwidth}
       \small
@@ -771,7 +707,7 @@
       \begin{itemize}
         \item ništa novo: stanje je cijeli kontekst, pa vrijedi sve dosad
         \item učenje brojanjem: $\hat p(j\mid c)=n_{cj}/n_c$
-        \item u literaturi: \pojam{n-gram} model, $n=r+1$ \izvor{Donahue, 2026., 14.1}
+        \item u literaturi: \pojam{n-gram} model, $n=r+1$ \izvor{Donahue (2026.)}
       \end{itemize}
     \end{column}
     \begin{column}{.42\textwidth}
@@ -781,7 +717,7 @@
         Na pjesmi \emph{Twinkle} različito od nule je
         \kw{38,9\,\%} brojanja za red 1, a samo \kw{8,3\,\%} za red 2.\par\smallskip
         Što je red veći, lanac više \kw{prepisuje} pjesme.\par
-        \izvor{Donahue, 2026., 14.1}
+        \izvor{Donahue (2026.)}
       \end{kartica}
       \vspace{.6em}\centering
       \poslusaj{visi-red}{Usporedi red 1 i 3}
@@ -790,8 +726,8 @@
 \end{frame}
 
 % =====================================================
-\section{Ritam}
-\dio{Lanac zna koji ton svira, ali ne i kada. Euklidski ritmovi.}
+\section{Euklidski ritmovi}
+\dio
 
 \begin{frame}{Takt kao niz koraka}
   \small
@@ -904,15 +840,15 @@
   \end{columns}
   \vspace{.6em}
   \raggedright\small
-  Što je mnogokut pravilniji, udarci su ravnomjernije raspoređeni. Ovako nastaje velik broj tradicionalnih ritmova iz cijelog svijeta \izvor{Toussaint, 2005.}.
+  Što je mnogokut pravilniji, udarci su ravnomjernije raspoređeni. Ovako nastaje velik broj tradicionalnih ritmova iz cijelog svijeta \izvor{Toussaint (2005.)}.
   \hfill\poslusaj{ritam}{Isprobaj svoj $E(k,n)$}
 \end{frame}
 
-\begin{frame}{Zašto „euklidski“? I kako to računa kod}
+\begin{frame}[fragile]{Zašto „euklidski“? I kako to računa kod}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.52\textwidth}
       \small
-      Bjorklundov postupak za impulse u akceleratorima neutrona ima strukturu Euklidova algoritma \izvor{Toussaint, 2005.}:\par\medskip
+      \vspace{-.4em}Bjorklundov postupak za impulse u akceleratorima neutrona ima strukturu Euklidova algoritma \izvor{Toussaint (2005.)}:\par\smallskip
       \scriptsize
       \begin{tabular}{@{}l l l@{}}
         \toprule
@@ -921,7 +857,18 @@
         1 & \texttt{[x.][x.][x.]·[.][.]} & $5=1\cdot3+2$\\
         2 & \texttt{[x..][x..]·[x.]} & $3=1\cdot2+1$\\
         \color{mint}kraj & \color{mint}\texttt{x..x..x.} & ostatak 1\\\bottomrule
-      \end{tabular}
+      \end{tabular}\par\smallskip
+      \footnotesize U kodu (Lema 1 je redak 5):\par
+\begin{lstlisting}[style=kod,basicstyle=\ttfamily\fontsize{6.6}{7.6}\selectfont\color{ink},numberstyle=\fontsize{5}{6}\selectfont\color{muted},framesep=3pt,aboveskip=3pt,belowskip=0pt]
+function euklidskiRitam(k, n) {
+    ...
+    const ritam = [];
+    for (let j = 0; j < n; j++) {
+        ritam.push((j * k) % n < k ? 1 : 0);
+    }
+    return ritam;
+}
+\end{lstlisting}
     \end{column}
     \begin{column}{.45\textwidth}
       \begin{tm}
@@ -931,14 +878,14 @@
       \begin{dokaz}
         \kw{Skica.} $j=\lceil \tfrac{in}{k}\rceil \iff in\le jk<in+k$, tj. u $(jk-k,\,jk]$ leži višekratnik od $n$, a to je točno $(jk)\bmod n<k$. \kraj
       \end{dokaz}
-      \footnotesize Za $E(3,8)$: $3j\bmod 8=0,3,6,1,4,7,2,5$; manji od 3 su na mjestima \kw{0, 3, 6}.
+      \small Za $E(3,8)$: $3j\bmod 8=0,3,6,1,4,7,2,5$; manji od 3 su na mjestima \kw{0, 3, 6}.
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Teorem o ravnomjernosti}
   \begin{tm}
-    \kw{Teorem} \izvor{posebni slučaj teorema 4.1 u Demaine i sur., 2009.}\kw{.} Neka je $1\le k\le n$. Svaki razmak između susjednih udaraca u $E(k,n)$ (i od zadnjeg do prvog udarca sljedećeg takta) iznosi $\lfloor\tfrac nk\rfloor$ ili $\lceil\tfrac nk\rceil$. Ako $k\nmid n$, većih razmaka ima točno $n\bmod k$.
+    \kw{Teorem} \izvor{Demaine i sur. (2009.), posebni slučaj teorema 4.1}\kw{.} Neka je $1\le k\le n$. Svaki razmak između susjednih udaraca u $E(k,n)$ (i od zadnjeg do prvog udarca sljedećeg takta) iznosi $\lfloor\tfrac nk\rfloor$ ili $\lceil\tfrac nk\rceil$. Ako $k\nmid n$, većih razmaka ima točno $n\bmod k$.
   \end{tm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.38\textwidth}
@@ -960,6 +907,14 @@
     \end{column}
   \end{columns}
 \end{frame}
+
+\begin{frame}{Zadatak 2}
+  \vspace{.6em}
+  \begin{tm}
+    \large Zapišite $E(4,9)$ znakovima \texttt{x} i \texttt{.} te provjerite teorem o ravnomjernosti: koliki su razmaci i koliko je većih?
+  \end{tm}
+\end{frame}
+
 
 \begin{frame}{Isto načelo daje i ljestvice}
   \small
@@ -983,7 +938,7 @@
         \item razmaci 1 ili 2, a dvojki ima $12\bmod7=5$
         \item $E(5,12)=\{0,3,5,8,10\}$: \kw{pentatonika}
       \end{itemize}
-      \izvor{Clough i Douthett, 1991., prema Demaine i sur., 2009.}
+      \izvor{Clough i Douthett (1991.), prema Demaine i sur. (2009.)}
     \end{column}
     \begin{column}{.48\textwidth}
       \begin{kartica}
@@ -997,14 +952,14 @@
 
 % =====================================================
 \section{Napetost}
-\dio{Glazba koja se mijenja prema onome što se događa u igri.}
+\dio
 
 \begin{frame}{Kako to rade igre?}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.47\textwidth}
       \small
-      \kw{Vertikalno slojevanje} (engl. \emph{vertical layering}): ista skladba podijeljena je na slojeve, a igra ih uključuje prema napetosti \izvor{Phillips, 2021.}.\par\medskip
-      \kw{Prechtl:} Markovljev lanac u stvarnom vremenu, a \pojam{napetost} je broj iz $[0,1]$ izračunat iz udaljenosti do neprijatelja \izvor{Prechtl, 2016.}.
+      \kw{Vertikalno slojevanje} (engl. \emph{vertical layering}): ista skladba podijeljena je na slojeve, a igra ih uključuje prema napetosti \izvor{Phillips (2021.)}.\par\medskip
+      \kw{Prechtl:} Markovljev lanac u stvarnom vremenu, a \pojam{napetost} je broj iz $[0,1]$ izračunat iz udaljenosti do neprijatelja \izvor{Prechtl (2016.)}.
       \begin{tm}
         Svaka veličina mijenja se linearno:
         \[ v(\tau)=(1-\tau)\,v_{\text{mirno}}+\tau\,v_{\text{napeto}} \]
@@ -1055,14 +1010,26 @@
         \[ \sum_j p_{ij}(\tau)=(1-\tau)\cdot1+\tau\cdot1=1. \]
         \kraj
       \end{dokaz}
-      \izvor{Prechtl, 2016., 3.2.1, 3.3.1, 4.2.2 i tablica 4.1}
+      \izvor{Prechtl (2016.)}
     \end{column}
   \end{columns}
 \end{frame}
 
+\begin{frame}{Zadatak 3}
+  \vspace{.6em}
+  \begin{tm}
+    \large Neka je $\tau=0{,}25$.\par\medskip
+    \normalsize
+    \begin{enumerate}
+      \item Koliki su tempo i glasnoća bubnja?
+      \item Ako je u mirnoj matrici $p_{ij}=0{,}4$, koliko je $p_{ij}(\tau)$? (12 tonova, napeta matrica je jednolika)
+    \end{enumerate}
+  \end{tm}
+\end{frame}
+
+
 % =====================================================
 \section{Implementacija}
-\dio{Kako od matrice i slučajnog broja dobiti zvuk u pregledniku.}
 
 \begin{frame}{Put jednog tona}
   \vspace{.3em}
@@ -1074,32 +1041,27 @@
       4/Frekvencija/midiIzStupnja/stupanj $\to$ MIDI $\to$ Hz,
       5/Kada svira/euklidskiRitam/udarac ili tišina,
       6/Zvuk/zakaziTon/Web Audio API}{
-      \pgfmathsetmacro\x{(\i-1)*2.33}
-      \draw[line,fill=panel,rounded corners=4pt] (\x,0) rectangle ++(2.12,2.3);
-      \node[anchor=north west,text=mint,font=\fontsize{16}{16}\selectfont\bfseries] at (\x+.1,2.2) {\i};
-      \node[anchor=north west,text=ink,font=\footnotesize\bfseries,text width=2cm] at (\x+.1,1.5) {\n};
-      \node[anchor=north west,text=mint,font=\fontsize{5.5}{6}\selectfont\ttfamily,text width=2.05cm] at (\x+.1,.68) {\f};
-      \node[anchor=north west,text=muted,font=\tiny,text width=2cm] at (\x+.1,.4) {\o};
-      \ifnum\i<6 \draw[-{Stealth[length=4pt]},mint] (\x+2.13,1.15) -- (\x+2.32,1.15); \fi
+      \pgfmathsetmacro\x{mod(\i-1,3)*4.65}
+      \pgfmathsetmacro\y{-floor((\i-1)/3)*1.85}
+      \draw[line,fill=panel,rounded corners=4pt] (\x,\y) rectangle ++(4.3,-1.55);
+      \node[anchor=north west,text=mint,font=\fontsize{16}{16}\selectfont\bfseries] at (\x+.12,\y-.12) {\i};
+      \node[anchor=north west,text=ink,font=\small\bfseries] at (\x+.65,\y-.15) {\n};
+      \node[anchor=north west,text=mint,font=\scriptsize\ttfamily] at (\x+.65,\y-.62) {\f};
+      \node[anchor=north west,text=muted,font=\scriptsize] at (\x+.65,\y-1.02) {\o};
     }
+    \foreach \x in {4.3,8.95}{\draw[-{Stealth[length=4pt]},mint] (\x+.04,-.78) -- (\x+.31,-.78);}
+    \foreach \x in {4.3,8.95}{\draw[-{Stealth[length=4pt]},mint] (\x+.04,-2.63) -- (\x+.31,-2.63);}
+    \draw[-{Stealth[length=4pt]},mint,rounded corners=4pt] (13.2,-1.55) -- (13.2,-1.7) -- (2.15,-1.7) -- (2.15,-1.85);
   \end{tikzpicture}
-  \vspace{1em}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{.55\textwidth}
-      \footnotesize
-      \begin{tabular}{@{}>{\ttfamily\color{mint}}l l@{}}
-        generator.js & matematika: lanci, matrice, ritam, napetost\\
-        melodije.js & šest pjesama kao nizovi stupnjeva\\
-        zvuk.js & pretvaranje tonova u zvuk i zakazivanje\\
-        script.js & gumbi, klizač i izbornik stranice
-      \end{tabular}
-    \end{column}
-    \begin{column}{.42\textwidth}
-      \begin{kartica}
-        \small Matematički dio ne ovisi o zvuku ni o stranici. Sav kod je na \href{https://github.com/saragrguric/Racunalno-generiranje-glazbe}{GitHubu}.
-      \end{kartica}
-    \end{column}
-  \end{columns}
+  \vspace{.8em}
+
+  \footnotesize
+  \begin{tabular}{@{}>{\ttfamily\color{mint}}l l@{}}
+    generator.js & matematika: lanci, matrice, ritam, napetost\\
+    melodije.js & šest pjesama kao nizovi stupnjeva\\
+    zvuk.js & pretvaranje tonova u zvuk i zakazivanje\\
+    script.js & gumbi, klizač i izbornik stranice
+  \end{tabular}
 \end{frame}
 
 \begin{frame}{Zvuk: Web Audio API}
@@ -1121,7 +1083,7 @@
     \begin{column}{.47\textwidth}
       \begin{kartica}
         \kw{Točnost ritma}\par\smallskip\footnotesize
-        Tonovi se ne sviraju u trenutku izračuna, nego se unaprijed zakazuju: svakih \kw{50 ms} zakažu se tonovi iz sljedećih \kw{0,25 s}. \izvor{Wilson, 2013.}
+        Tonovi se ne sviraju u trenutku izračuna, nego se unaprijed zakazuju: svakih \kw{50 ms} zakažu se tonovi iz sljedećih \kw{0,25 s}. \izvor{Wilson (2013.)}
       \end{kartica}
       \vspace{.2em}
       \begin{kartica}
@@ -1130,18 +1092,19 @@
       \end{kartica}
     \end{column}
   \end{columns}
+  \vfill
+  {\scriptsize\color{muted}Dio koda za zvuk (\texttt{zvuk.js}) napisan je uz pomoć alata umjetne inteligencije, kako je navedeno na web-stranici (Alati i tehnologije).}
 \end{frame}
 
 % =====================================================
 \section{Zaključak}
-\dio{Što smo dobili, što nedostaje i odakle je sve.}
 
 \begin{frame}{Ograničenja i nadogradnje}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{.5\textwidth}
       \kw{Ograničenja}\par\smallskip\small
       \begin{itemize}
-        \item \kw{nema dugoročne strukture:} bez fraza, tema i završetka \izvor{Moorer, 1972., prema Fernández i Vico, 2013.}
+        \item \kw{nema dugoročne strukture:} bez fraza, tema i završetka \izvor{Fernández i Vico (2013.)}
         \item \kw{malo podataka:} lanci višeg reda prepisuju pjesme
         \item \kw{samo melodija:} jedan glas u C-duru, bez akorda
         \item \kw{mnogo izbora je proizvoljno:} ručne vjerojatnosti, broj udaraca, parametri napetosti
@@ -1150,33 +1113,20 @@
     \begin{column}{.47\textwidth}
       \kw{Moguće nadogradnje}\par\smallskip\small
       \begin{itemize}
-        \item stanja su akordi umjesto tonova, za harmoniju \izvor{Prechtl, 2016.}
+        \item stanja su akordi umjesto tonova, za harmoniju \izvor{Prechtl (2016.)}
         \item ograničenja, npr. fraza završava na tonici
         \item više melodija za učenje, pa lanci višeg reda bez prepisivanja
       \end{itemize}
+      \medskip
+      \kw{Druge metode}\par\smallskip\footnotesize
+      Uz Markovljeve lance postoje gramatike, sustavi temeljeni na znanju, neuronske mreže, evolucijski algoritmi te samosličnost i stanični automati \izvor{Fernández i Vico (2013.)}.
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Što smo napravili}
-  \vspace{.3em}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabularx}{\linewidth}{@{}>{\leavevmode\color{mint}\bfseries}p{3.1cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash\leavevmode\color{muted}}X@{}}
-    \toprule
-    \color{ink}\mdseries stupanj & što dodaje & \color{ink}matematika\\\midrule
-    slučajni tonovi & polazište: zvuči kao šum & očekivani skok $\tfrac{n^2-1}{3n}$\\
-    lanac iz pravila & sljedeći ton ovisi o trenutnom & stohastička matrica, inverzna transformacija, stacionarna razdioba\\
-    lanac iz melodija & vjerojatnosti iz pravih pjesama & procjena najveće vjerodostojnosti, izglađivanje\\
-    lanci višeg reda & pamćenje više tonova & rijetkost: $12^{r+1}$ vjerojatnosti\\
-    euklidski ritam & kada ton svira & teorem o ravnomjernosti\\
-    napetost & glazba prati igru & $P(\tau)$ ostaje stohastička\\\bottomrule
-  \end{tabularx}
-\end{frame}
-
-\begin{frame}{Literatura (1/2)}
-  \scriptsize
-  \begin{itemize}\setlength{\itemsep}{5pt}
+\begin{frame}{Literatura}
+  \fontsize{6.8}{7.9}\selectfont
+  \begin{itemize}\setlength{\itemsep}{1.3pt}
     \item Anderson, T. W. i Goodman, L. A. (1957.). Statistical inference about Markov chains. \emph{Annals of Mathematical Statistics}, 28(1), 89--110.
     \item Demaine, E. D., Gomez-Martin, F., Meijer, H., Rappaport, D., Taslakian, P., Toussaint, G. T., Winograd, T. i Wood, D. R. (2009.). The distance geometry of music. \emph{Computational Geometry}, 42(5), 429--454.
     \item Devroye, L. (1986.). \emph{Non-Uniform Random Variate Generation}. Springer, New York.
@@ -1184,31 +1134,62 @@
     \item Fernández, J. D. i Vico, F. (2013.). AI methods in algorithmic composition: A comprehensive survey. \emph{Journal of Artificial Intelligence Research}, 48, 513--582.
     \item Herremans, D., Chuan, C.-H. i Chew, E. (2017.). A functional taxonomy of music generation systems. \emph{ACM Computing Surveys}, 50(5).
     \item Jurafsky, D. i Martin, J. H. (2024.). \emph{Speech and Language Processing} (nacrt 3. izdanja), poglavlje 3: N-gram Language Models.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Literatura (2/2)}
-  \scriptsize
-  \begin{itemize}\setlength{\itemsep}{5pt}
-    \item Kosak, D. (2008.). The Beat Goes On: Dynamic Music in Spore. \emph{GameSpy}, 20. 2. 2008.
+      \item Kosak, D. (2008.). The Beat Goes On: Dynamic Music in Spore. \emph{GameSpy}, 20. 2. 2008.
     \item Levin, D. A. i Peres, Y. (2017.). \emph{Markov Chains and Mixing Times} (2. izdanje). American Mathematical Society.
     \item Moffat, A. (ur.) (1911.). \emph{Our Old Nursery Rhymes}. Augener, London. Project Gutenberg, e-knjiga br. 61009.
     \item Phillips, W. (2021.). Pure vertical layering for game music composers (From Spyder to Sackboy: GDC 2021). \emph{Game Developer}, 20. 10. 2021.
     \item Prechtl, A. (2016.). \emph{Adaptive Music Generation for Computer Games} (doktorska disertacija). The Open University, Milton Keynes.
     \item Toussaint, G. T. (2005.). The Euclidean algorithm generates traditional musical rhythms. U: \emph{Proceedings of BRIDGES: Mathematical Connections in Art, Music and Science}, Banff, 47--56.
-  \end{itemize}
-  \vfill
-  {\scriptsize\color{muted}Poveznice na sve izvore nalaze se na web-stranici, u poglavlju Literatura.}
+    \end{itemize}
 \end{frame}
 
 \begin{frame}[plain]
   \begin{tikzpicture}[remember picture,overlay]
     \fill[pozadina] (current page.south west) rectangle (current page.north east);
-    \node[anchor=west,text=ink,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=1.4cm,yshift=1.1cm]current page.west) {Hvala na pažnji!};
-    \node[anchor=west,text=mint,font=\fontsize{20}{24}\selectfont] at ([xshift=1.4cm,yshift=-.1cm]current page.west) {Pitanja?};
-    \node[anchor=west,font=\small] at ([xshift=1.4cm,yshift=-1.4cm]current page.west) {\href{\web}{\kratkiweb}};
-    \node[fill=ink,rounded corners=6pt,inner sep=8pt] at ([xshift=-3cm]current page.east) {\href{\web}{\color{pozadina}\qrcode[height=3.2cm]{\web}}};
+    \node[anchor=west,text=ink,font=\fontsize{34}{38}\selectfont\bfseries] at ([xshift=1.4cm,yshift=.35cm]current page.west) {Hvala na pažnji!};
+    \node[anchor=west,font=\small] at ([xshift=1.4cm,yshift=-.65cm]current page.west) {\href{\web}{\kratkiweb}};
   \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Dodatak: prosječni skok slučajnih tonova}
+  \begin{tm}
+        \kw{Tvrdnja.} Ako su $X$ i $Y$ nezavisni i jednoliko raspoređeni na $\{0,\dots,n-1\}$, onda je
+        \[ E|X-Y|=\frac{n^2-1}{3n}. \]
+      \end{tm}
+  \begin{dokaz}
+    \kw{Dokaz.} Svaki od $n^2$ parova $(i,j)$ ima vjerojatnost $1/n^2$. Za $d\ge1$ ima $n-d$ parova s $j=i+d$ i isto toliko s $j=i-d$:
+    \vspace{-.4em}\[ P(|X-Y|=d)=\frac{2(n-d)}{n^2},\qquad d=1,\dots,n-1. \]\vspace{-1.4em}
+    \begin{align*} E|X-Y|&=\sum_{d=1}^{n-1} d\cdot\frac{2(n-d)}{n^2}
+      =\frac{2}{n^2}\Bigl(n\sum_{d=1}^{n-1}d-\sum_{d=1}^{n-1}d^2\Bigr)\\
+      &=\frac{2}{n^2}\cdot\frac{n(n-1)(n+1)}{6}=\frac{n^2-1}{3n}. \qquad\square \end{align*}\vspace{-.8em}
+  \end{dokaz}
+\end{frame}
+
+\begin{frame}{Dodatak: dokaz teorema o vjerodostojnosti}
+  \begin{tm}
+    \kw{Teorem.}\izvor{Anderson i Goodman (1957.)} Među svim stohastičkim matricama $P$ vjerodostojnost $L(P)=\prod_{i,j}p_{ij}^{\,n_{ij}}$ je najveća za $\hat p_{ij}=n_{ij}/n_i$ (za svaki ton $i$ s $n_i>0$).
+  \end{tm}
+  \begin{dokaz}
+    \kw{Dokaz.} $\log L=\sum_i\sum_j n_{ij}\log p_{ij}$ je zbroj po retcima, a svaki redak ima svoje ograničenje $\sum_j p_{ij}=1$, pa svaki redak maksimiziramo zasebno. Uz Lagrangeov množitelj $\lambda_i$:
+    \[ \mathcal L_i=\sum_j n_{ij}\log p_{ij}-\lambda_i\Bigl(\sum_j p_{ij}-1\Bigr),\qquad \frac{\partial \mathcal L_i}{\partial p_{ij}}=\frac{n_{ij}}{p_{ij}}-\lambda_i=0. \]
+    Odavde je $p_{ij}=n_{ij}/\lambda_i$, a uvjet zbroja daje $1=\sum_j p_{ij}=n_i/\lambda_i$, pa je $\lambda_i=n_i$ i $\hat p_{ij}=n_{ij}/n_i$.
+    To je maksimum jer je $\log$ konkavna funkcija, pa je stacionarna točka maksimum. Ako je $n_{ij}=0$, optimum je $p_{ij}=0$, što se slaže s formulom. \kraj
+  \end{dokaz}
+\end{frame}
+
+\begin{frame}{Rješenja zadataka}
+  \begin{tm}
+    \kw{Zadatak 1.}\enspace a) $P(\text{C}\to\text{E}\to\text{G}\to\text{C})=0{,}5\cdot0{,}4\cdot0{,}6=0{,}12$.\enspace
+    b) Redak G je $(0{,}6;\,0{,}2;\,0{,}2)$, kumulativni zbrojevi $0{,}6;\ 0{,}8;\ 1$. Vrijedi $0{,}6\le0{,}7<0{,}8$, pa je sljedeći ton \kw{E}.
+  \end{tm}
+  \begin{tm}
+    \kw{Zadatak 2.}\enspace $(4j)\bmod 9=0,4,8,3,7,2,6,1,5$ za $j=0,\dots,8$; manji od 4 su na mjestima 0, 3, 5, 7, pa je $E(4,9)=$ \texttt{x..x.x.x.}
+    Razmaci su 3, 2, 2, 2: veći je jedan, a $9\bmod 4=1$.
+  \end{tm}
+  \begin{tm}
+    \kw{Zadatak 3.}\enspace a) Tempo $(1-\tau)\cdot60+\tau\cdot120=75$, glasnoća bubnja $0{,}25$.\enspace
+    b) $p_{ij}(\tau)=0{,}75\cdot0{,}4+0{,}25\cdot\tfrac1{12}\approx0{,}32$.
+  \end{tm}
 \end{frame}
 
 \end{document}

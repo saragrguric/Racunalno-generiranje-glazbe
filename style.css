@@ -103,3 +103,8 @@ button:hover { background: rgba(102,227,196,.2); }
 .mat-okvir { border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 6px;
              padding: .2rem 1rem; margin: 1rem 0; background: rgba(255,255,255,.03); }
 .mat-okvir.dokaz { border-left-color: var(--line); border-style: dashed; border-left-style: solid; background: transparent; }
+
+/* ---------- isječci koda ---------- */
+pre.kod { background: #132029; border: 1px solid var(--line); border-left: 3px solid var(--mint);
+          border-radius: 6px; padding: .8rem 1rem; overflow-x: auto; margin: .4rem 0 1.2rem; }
+pre.kod code { font-size: .85rem; line-height: 1.5; color: var(--ink); background: none; padding: 0; }

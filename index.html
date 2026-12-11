@@ -275,66 +275,9 @@
             <strong>Primjer.</strong> Za redak $(0{,}5;\ 0{,}3;\ 0{,}2)$ kumulativni zbrojevi su $(0{,}5;\ 0{,}8;\ 1)$. Za $u = 0{,}62$ vrijedi $0{,}5 \le 0{,}62 \lt 0{,}8$, pa je odabran drugi ton (E).
           </p>
 
-        <h3 id="pravila">Matrica iz glazbenih pravila</h3>
+        <h3 id="naucena">Matrica naučena iz melodija</h3>
           <p>
-            Odakle uzeti vjerojatnosti $p_{ij}$? Prvi način je zadati ih ručno, prema glazbenoj teoriji. Tako se matrice najčešće zadaju u alatima za skladatelje (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3), a ručno zadane vjerojatnosti koristila je i <em>Illiac Suite</em> (<a href="https://www.cs.cmu.edu/~15322/book/ch14/05.html" target="_blank" rel="noopener">Donahue, 2026., 14.5</a>).
-          </p>
-          <p>
-            Takvu matricu mogli bismo složiti i sami, ali Donahue je to već napravio za lanac čija su stanja bijele tipke klavira od C4 do G5, dakle 12 tonova C-dura, pa preuzimamo njegovu matricu (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). Vjerojatnosti nije učio iz podataka, nego ih je zadao ručno, prema nekoliko jednostavnih glazbenih pravila:
-          </p>
-          <ol>
-            <li><strong>Blizina.</strong> Melodija najčešće ide na susjedni ton, gore ili dolje.</li>
-            <li><strong>Mali skokovi.</strong> Ponekad skoči malo dalje, a velikih skokova gotovo nema.</li>
-            <li><strong>Razrješenje.</strong> Vodeći ton H teži prema toniki C iznad sebe.</li>
-          </ol>
-          <p>Njegova matrica prijelaza (redak je trenutni ton, stupac sljedeći, a točka znači 0):</p>
-          <table>
-            <thead>
-              <tr><th>iz \ u</th><th>C4</th><th>D4</th><th>E4</th><th>F4</th><th>G4</th><th>A4</th><th>H4</th><th>C5</th><th>D5</th><th>E5</th><th>F5</th><th>G5</th></tr>
-            </thead>
-            <tbody>
-              <tr><th>C4</th><td>·</td><td>0,4</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>D4</th><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>E4</th><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>F4</th><td>·</td><td>0,1</td><td>0,5</td><td>·</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>G4</th><td>·</td><td>·</td><td>0,2</td><td>0,2</td><td>0,1</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>A4</th><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>H4</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,2</td><td>·</td><td>0,7</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-              <tr><th>C5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,1</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td></tr>
-              <tr><th>D5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>·</td></tr>
-              <tr><th>E5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td></tr>
-              <tr><th>F5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,6</td><td>·</td><td>0,2</td></tr>
-              <tr><th>G5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,3</td><td>·</td></tr>
-            </tbody>
-          </table>
-          <p>
-            Svaki redak ima zbroj 1, pa je matrica stohastička. U njoj se vide sva tri pravila: najveće vjerojatnosti su uz dijagonalu (susjedni tonovi), dalje od nje su male ili jednake 0, a vodeći ton H4 razrješava se u C5 s vjerojatnošću 0,7. Većina vjerojatnosti jednaka je 0, pa lanac nikad ne skače preko cijele ljestvice.
-          </p>
-          <p>
-            Sve vjerojatnosti preuzete su od Donahuea bez izmjena. Ovakva matrica radi za svaku dursku melodiju, ali je proizvoljna jer bi drugi autor iste ideje zapisao drugim brojevima.
-          </p>
-          <p>
-            <button id="gumb-pravila" type="button">▶ Poslušaj lanac iz pravila</button>
-          </p>
-
-          <h4 id="stacionarna">Što se događa kad lanac svira dugo?</h4>
-          <p>
-            Kad lanac svira dugo, zanima nas koliko često svira koji ton. Razdioba $\pi$ na tonovima je <dfn>stacionarna</dfn> ako se korakom lanca ne mijenja:
-          </p>
-          $$\pi P = \pi, \qquad \pi_i \ge 0, \qquad \sum_i \pi_i = 1$$
-          <p>
-            (<a href="#lit-lpw">Levin i Peres, 2017.</a>, odjeljak 1.5, jednadžba (1.14)). Ako se u lancu iz svakog tona može doći u svaki drugi i lanac nije periodičan, takva razdioba postoji, jedinstvena je i lanac joj se s vremenom približava, bez obzira na to od kojeg tona krene (<a href="#lit-lpw">Levin i Peres, 2017.</a>, propozicija 1.14, korolar 1.17 i teorem 4.9). Naš lanac ispunjava oba uvjeta: iz svakog tona može se doći u svaki drugi, a tonovi G4 i C5 smiju se ponoviti, pa lanac nije periodičan.
-          </p>
-          <p>
-            Tako možemo provjeriti rade li pravila ono što smo htjeli. Tonovi toničnog akorda (C, E i G) zauzimaju oko $59\,\%$ vremena, a prosječni skok iznosi oko $1{,}4$ stupnja, dok je kod slučajnih tonova bio gotovo $4$.
-          </p>
-          <p>
-            <strong>Što nedostaje.</strong> Pravila su općenita, ali proizvoljna: vjerojatnosti je netko zadao ručno, prema osjećaju. Bolje bi bilo da vjerojatnosti <em>naučimo</em> iz pravih melodija. To je sljedeći stupanj.
-          </p>
-
-        <h3 id="naucena">Treći pokušaj: matrica naučena iz melodija</h3>
-          <p>
-            Matrica iz pravila zvuči kao glazba, ali njezine vjerojatnosti zadane su ručno. Bolje bi bilo naučiti matricu iz stvarnih melodija. Kad u pravoj pjesmi svira ton $i$, koji ton obično slijedi? Drugim riječima, matricu prijelaza <em>procjenjujemo</em> iz zbirke melodija. U istraživanjima je to najčešći način dobivanja matrice (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3).
+            Odakle uzeti vjerojatnosti $p_{ij}$? Prvi način je naučiti ih iz stvarnih melodija. Kad u pravoj pjesmi svira ton $i$, koji ton obično slijedi? Drugim riječima, matricu prijelaza <em>procjenjujemo</em> iz zbirke melodija. U istraživanjima je to najčešći način dobivanja matrice (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3).
           </p>
           <p>
             <strong>Podaci.</strong> Koristimo šest dječjih pjesama iz zbirke <em>Our Old Nursery Rhymes</em> (<a href="#lit-moffat">Moffat, 1911.</a>), koja je kao notni zapis dostupna na Projectu Gutenberg: <em>Mary had a little lamb</em>, <em>Twinkle, twinkle, little star</em>, <em>Yankee Doodle</em>, <em>Here we go round the mulberry bush</em>, <em>Three blind mice</em> i <em>Jack and Jill</em>. Uzeli smo samo melodiju, prebacili je u C-dur i zapisali kao niz stupnjeva.
@@ -379,10 +322,56 @@
             <button id="gumb-melodije" type="button">▶ Poslušaj lanac naučen iz melodija</button>
           </p>
           <p>
-            <strong>Što nedostaje.</strong> Naučeni lanac zvuči sličnije pravim pjesmama, ali i dalje „pamti“ samo jedan ton unatrag. Zato ne može ponoviti motiv od nekoliko tonova niti zna gdje je u frazi. Prirodno je pitati: što ako lanac pamti dva ili tri tona?
+            <strong>Što nedostaje.</strong> Naučena matrica ovisi o melodijama iz kojih smo učili. Šest kratkih pjesama ne sadrži sve prijelaze, pa lanac uglavnom ponavlja njihove obrasce. Zato dodajemo općenita glazbena pravila koja vrijede za svaku dursku melodiju.
           </p>
 
-        <h3 id="visi-red">Lanci višeg reda</h3>
+        <h3 id="pravila">Matrica iz glazbenih pravila</h3>
+          <p>
+            Drugi način je zadati vjerojatnosti ručno, prema glazbenoj teoriji. Tako se matrice najčešće zadaju u alatima za skladatelje (<a href="#lit-fv">Fernández i Vico, 2013.</a>, odjeljak 3.3), a ručno zadane vjerojatnosti koristila je i <em>Illiac Suite</em> (<a href="https://www.cs.cmu.edu/~15322/book/ch14/05.html" target="_blank" rel="noopener">Donahue, 2026., 14.5</a>).
+          </p>
+          <p>
+            Takvu matricu mogli bismo složiti i sami, ali Donahue je to već napravio za lanac čija su stanja bijele tipke klavira od C4 do G5, dakle 12 tonova C-dura, pa preuzimamo njegovu matricu (<a href="https://www.cs.cmu.edu/~15322/book/ch14/01.html" target="_blank" rel="noopener">Donahue, 2026., 14.1</a>). Vjerojatnosti nije učio iz podataka, nego ih je zadao ručno, prema nekoliko jednostavnih glazbenih pravila:
+          </p>
+          <ol>
+            <li><strong>Blizina.</strong> Melodija najčešće ide na susjedni ton, gore ili dolje.</li>
+            <li><strong>Mali skokovi.</strong> Ponekad skoči malo dalje, a velikih skokova gotovo nema.</li>
+            <li><strong>Razrješenje.</strong> Vodeći ton H teži prema toniki C iznad sebe.</li>
+          </ol>
+          <p>Njegova matrica prijelaza (redak je trenutni ton, stupac sljedeći, a točka znači 0):</p>
+          <table>
+            <thead>
+              <tr><th>iz \ u</th><th>C4</th><th>D4</th><th>E4</th><th>F4</th><th>G4</th><th>A4</th><th>H4</th><th>C5</th><th>D5</th><th>E5</th><th>F5</th><th>G5</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>C4</th><td>·</td><td>0,4</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>D4</th><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>E4</th><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>F4</th><td>·</td><td>0,1</td><td>0,5</td><td>·</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>G4</th><td>·</td><td>·</td><td>0,2</td><td>0,2</td><td>0,1</td><td>0,3</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>A4</th><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,3</td><td>0,2</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>H4</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,2</td><td>·</td><td>0,7</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+              <tr><th>C5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,1</td><td>0,3</td><td>0,1</td><td>·</td><td>·</td></tr>
+              <tr><th>D5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,1</td><td>0,4</td><td>·</td><td>0,4</td><td>0,1</td><td>·</td></tr>
+              <tr><th>E5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,3</td><td>·</td><td>0,3</td><td>0,2</td></tr>
+              <tr><th>F5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>0,6</td><td>·</td><td>0,2</td></tr>
+              <tr><th>G5</th><td>·</td><td>·</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>·</td><td>0,2</td><td>·</td><td>0,3</td><td>0,3</td><td>·</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Svaki redak ima zbroj 1, pa je matrica stohastička. U njoj se vide sva tri pravila: najveće vjerojatnosti su uz dijagonalu (susjedni tonovi), dalje od nje su male ili jednake 0, a vodeći ton H4 razrješava se u C5 s vjerojatnošću 0,7. Većina vjerojatnosti jednaka je 0, pa lanac nikad ne skače preko cijele ljestvice.
+          </p>
+          <p>
+            Sve vjerojatnosti preuzete su od Donahuea bez izmjena. Ovakva matrica radi za svaku dursku melodiju, ali je proizvoljna jer bi drugi autor iste ideje zapisao drugim brojevima.
+          </p>
+          <p>
+            <button id="gumb-pravila" type="button">▶ Poslušaj lanac iz pravila</button>
+          </p>
+
+          <p>
+            <strong>Što nedostaje.</strong> Pravila su općenita, ali proizvoljna: vjerojatnosti je netko zadao ručno, prema osjećaju. Osim toga, i matrica iz pravila i naučena matrica „pamte“ samo jedan ton unatrag. Zato lanac ne može ponoviti motiv od nekoliko tonova niti zna gdje je u frazi. Prirodno je pitati: što ako lanac pamti dva ili tri tona?
+          </p>
+
+        <h3 id="visi-red">Treći pokušaj: lanci višeg reda</h3>
           <p>
             Lanac prvog reda pamti samo jedan ton. Zato ne zna dolazi li melodija do tog tona odozgo ili odozdo, odnosno padaju li tonovi ili rastu, a i to je bitno da bismo u pjesmi dobili motive. Zato pokušavamo s lancem višeg reda, u kojem dopuštamo da sljedeći ton ovisi o zadnjih $r$ tonova.
           </p>
@@ -689,6 +678,38 @@
         <li><strong>Zvuk.</strong> Ton se preda Web Audio API-ju, koji ga odsvira u zadanom trenutku.</li>
       </ol>
       <p>Matrice se pripremaju jednom, kad se pritisne gumb: Donahueova matrica je zapisana kao konstanta, jednolika matrica ima sve elemente $1/12$, a matrica iz melodija nastaje brojanjem, izglađivanjem i normiranjem redaka (<code>matricaIzMelodija</code>).</p>
+      <h3>Isječci koda</h3>
+      <p>Tri funkcije iz <code>generator.js</code> u kojima se matematika iz prethodnih poglavlja najizravnije vidi u kodu. Provjere ulaza zamijenjene su s <code>...</code>.</p>
+      <p><strong>Izbor tona.</strong> Inverzna transformacija iz odjeljka <a href="#biranje">Kako se bira sljedeći ton?</a>: zbrajamo redak dok kumulativni zbroj ne prijeđe $u$.</p>
+      <pre class="kod"><code>function odaberiSljedeceStanje(redakMatrice, u) {
+    let zbroj = 0;
+    for (let i = 0; i &lt; redakMatrice.length; i++) {
+        zbroj += redakMatrice[i];
+        if (u &lt; zbroj) {
+            return i;
+        }
+    }
+    return redakMatrice.length - 1; // u slučaju da u &gt;= zbroj svih elemenata
+}</code></pre>
+      <p><strong>Brojanje prijelaza.</strong> Brojevi $n_{ij}$ iz odjeljka <a href="#naucena">Matrica naučena iz melodija</a>: za svaki par uzastopnih tonova povećamo odgovarajući element matrice.</p>
+      <pre class="kod"><code>function prebrojiPrijelaze(niz, brojStanja) {
+    ...
+    const matrica = Array.from({ length: brojStanja }, () =&gt; new Array(brojStanja).fill(0));
+    for (let i = 0; i &lt; niz.length - 1; i++) {
+        matrica[niz[i]][niz[i + 1]]++;
+    }
+    return matrica;
+}</code></pre>
+      <p><strong>Euklidski ritam.</strong> Lema 1 iz poglavlja o ritmu: korak $j$ je udarac ako i samo ako je $(jk)\bmod n&lt;k$.</p>
+      <pre class="kod"><code>function euklidskiRitam(k, n) {
+    ...
+    const ritam = [];
+    for (let j = 0; j &lt; n; j++) {
+        ritam.push((j * k) % n &lt; k ? 1 : 0);
+    }
+    return ritam;
+}</code></pre>
+
       <p>Ovdje su opisane samo glavne funkcije. Sve funkcije, s komentarima koji objašnjavaju svaki korak, mogu se naći u <a href="https://github.com/saragrguric/Racunalno-generiranje-glazbe" target="_blank" rel="noopener">repozitoriju na GitHubu</a>.</p>
 
       <h3>Ponovljivost: generator sa sjemenom</h3>
